@@ -35,6 +35,11 @@ spring:
           min-idle: 5
           max-wait: 3000ms
 
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000ms # 10 minutes cache TTL
+
 logging:
   level:
     com.drama: DEBUG

@@ -4,6 +4,7 @@ import com.drama.dto.HighlightDto;
 import com.drama.entity.Highlight;
 import com.drama.repository.HighlightRepository;
 import com.drama.service.HighlightService;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -19,6 +20,7 @@ public class HighlightServiceImpl implements HighlightService {
     }
 
     @Override
+    @Cacheable(value = "highlights", key = "#videoId")
     public Flux<HighlightDto> getHighlightsByVideoId(Long videoId) {
         return Mono.fromCallable(() -> highlightRepository.findByVideoIdOrderByTimestamp(videoId))
                 .subscribeOn(Schedulers.boundedElastic())
@@ -26,6 +28,7 @@ public class HighlightServiceImpl implements HighlightService {
     }
 
     @Override
+    @Cacheable(value = "highlights", key = "'single:' + #id")
     public Mono<HighlightDto> getHighlightById(Long id) {
         return Mono.fromCallable(() -> highlightRepository.findById(id))
                 .subscribeOn(Schedulers.boundedElastic())
