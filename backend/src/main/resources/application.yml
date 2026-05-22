@@ -2,6 +2,9 @@ server:
   port: 8080
 
 spring:
+  profiles:
+    active: dev
+
   datasource:
     url: jdbc:mysql://localhost:3306/drama_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
@@ -38,7 +41,7 @@ spring:
   cache:
     type: redis
     redis:
-      time-to-live: 600000ms # 10 minutes cache TTL
+      time-to-live: 600000ms
 
 logging:
   level:
