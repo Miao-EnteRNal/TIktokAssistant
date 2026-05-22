@@ -40,3 +40,8 @@ logging:
     com.drama: DEBUG
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Claude API Configuration
+claude:
+  api:
+    key: ${CLAUDE_API_KEY:your-default-key-here}
