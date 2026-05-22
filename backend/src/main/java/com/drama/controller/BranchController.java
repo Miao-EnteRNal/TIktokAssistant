@@ -1,9 +1,14 @@
 package com.drama.controller;
 
 import com.drama.dto.BranchDto;
+import com.drama.dto.GenerateContentRequest;
+import com.drama.dto.GeneratedContentDto;
+import com.drama.service.AIContentService;
 import com.drama.service.BranchService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
@@ -19,9 +24,11 @@ import reactor.core.publisher.Mono;
 public class BranchController {
 
     private final BranchService branchService;
+    private final AIContentService aiContentService;
 
-    public BranchController(BranchService branchService) {
+    public BranchController(BranchService branchService, AIContentService aiContentService) {
         this.branchService = branchService;
+        this.aiContentService = aiContentService;
     }
 
     /**
@@ -44,5 +51,16 @@ public class BranchController {
     @GetMapping("/{id}")
     public Mono<BranchDto> getBranch(@PathVariable Long id) {
         return branchService.getBranchById(id);
+    }
+
+    /**
+     * Generate AI content for a branch
+     *
+     * @param request the content generation request
+     * @return Mono of GeneratedContentDto
+     */
+    @PostMapping("/generate")
+    public Mono<GeneratedContentDto> generateContent(@RequestBody GenerateContentRequest request) {
+        return aiContentService.generateBranchContent(request.getPrompt(), request.getContext());
     }
 }
