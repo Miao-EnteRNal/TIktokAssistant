@@ -1,0 +1,50 @@
+# Gradle阿里云镜像配置
+# 将此文件保存到 USER_HOME/.gradle/init.gradle
+# Windows: C:\Users\Enternall\.gradle\init.gradle
+# macOS/Linux: ~/.gradle/init.gradle
+
+allprojects {
+    repositories {
+        def ALIYUN_REPOSITORY_URL = 'https://maven.aliyun.com/repository/google'
+        def ALIYUN_JCENTER_URL = 'https://maven.aliyun.com/repository/jcenter'
+        def ALIYUN_PUBLIC_URL = 'https://maven.aliyun.com/repository/public'
+
+        all { ArtifactRepository repo ->
+            if(repo instanceof MavenArtifactRepository){
+                def url = repo.url.toString()
+                if (url.startsWith('https://repo1.maven.org/maven2/')) {
+                    project.logger.lifecycle "Repository ${repo.url} replaced by $ALIYUN_PUBLIC_URL"
+                    remove repo
+                }
+                if (url.startsWith('https://dl.google.com/dl/android/maven2/')) {
+                    project.logger.lifecycle "Repository ${repo.url} replaced by $ALIYUN_REPOSITORY_URL"
+                    remove repo
+                }
+                if (url.startsWith('https://dl.bintray.com/')) {
+                    project.logger.lifecycle "Repository ${repo.url} replaced by $ALIYUN_JCENTER_URL"
+                    remove repo
+                }
+            }
+        }
+
+        maven { url ALIYUN_REPOSITORY_URL }
+        maven { url ALIYUN_JCENTER_URL }
+        maven { url ALIYUN_PUBLIC_URL }
+        google()
+        mavenCentral()
+    }
+
+    buildscript {
+        repositories {
+            def ALIYUN_REPOSITORY_URL = 'https://maven.aliyun.com/repository/google'
+            def ALIYUN_JCENTER_URL = 'https://maven.aliyun.com/repository/jcenter'
+            def ALIYUN_PUBLIC_URL = 'https://maven.aliyun.com/repository/public'
+
+            maven { url ALIYUN_REPOSITORY_URL }
+            maven { url ALIYUN_JCENTER_URL }
+            maven { url ALIYUN_PUBLIC_URL }
+            google()
+            mavenCentral()
+        }
+    }
+}

@@ -1,0 +1,83 @@
+package com.example.dramaapp.di
+
+import com.example.dramaapp.data.remote.api.BranchApi
+import com.example.dramaapp.data.remote.api.HighlightApi
+import com.example.dramaapp.data.remote.api.InteractionApi
+import com.example.dramaapp.data.remote.api.VideoApi
+import com.example.dramaapp.util.Constants
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideJson(): Json {
+        return Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            encodeDefaults = true
+        }
+    }
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(): OkHttpClient {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        return OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(json: Json, client: OkHttpClient): Retrofit {
+        val contentType = "application/json".toMediaType()
+        return Retrofit.Builder()
+            .baseUrl(Constants.BASE_URL)
+            .client(client)
+            .addConverterFactory(json.asConverterFactory(contentType))
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideVideoApi(retrofit: Retrofit): VideoApi {
+        return retrofit.create(VideoApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideHighlightApi(retrofit: Retrofit): HighlightApi {
+        return retrofit.create(HighlightApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideInteractionApi(retrofit: Retrofit): InteractionApi {
+        return retrofit.create(InteractionApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBranchApi(retrofit: Retrofit): BranchApi {
+        return retrofit.create(BranchApi::class.java)
+    }
+}
