@@ -3,8 +3,10 @@ package com.drama.service.impl;
 import com.drama.dto.InteractionDto;
 import com.drama.dto.InteractionStatsDto;
 import com.drama.entity.Interaction;
+import com.drama.repository.HighlightRepository;
 import com.drama.repository.InteractionRepository;
 import com.drama.service.InteractionService;
+import com.drama.sse.InteractionEventPublisher;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -16,9 +18,15 @@ import java.util.List;
 public class InteractionServiceImpl implements InteractionService {
 
     private final InteractionRepository interactionRepository;
+    private final HighlightRepository highlightRepository;
+    private final InteractionEventPublisher eventPublisher;
 
-    public InteractionServiceImpl(InteractionRepository interactionRepository) {
+    public InteractionServiceImpl(InteractionRepository interactionRepository,
+                                  HighlightRepository highlightRepository,
+                                  InteractionEventPublisher eventPublisher) {
         this.interactionRepository = interactionRepository;
+        this.highlightRepository = highlightRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -32,13 +40,24 @@ public class InteractionServiceImpl implements InteractionService {
                     return interactionRepository.save(interaction);
                 })
                 .subscribeOn(Schedulers.boundedElastic())
-                .map(this::toDto);
+                .map(this::toDto)
+                .doOnNext(dto -> publishInteractionEvent(highlightId, type));
+    }
+
+    private void publishInteractionEvent(Long highlightId, String type) {
+        Long count = interactionRepository.countByHighlightId(highlightId);
+        Long videoId = highlightRepository.findById(highlightId)
+                .map(h -> h.getVideoId())
+                .orElse(null);
+        if (videoId != null) {
+            InteractionStatsDto statsDto = new InteractionStatsDto(highlightId, type, count);
+            eventPublisher.publishEvent(videoId, statsDto);
+        }
     }
 
     @Override
     public Flux<InteractionStatsDto> streamInteractionEvents(Long videoId) {
-        // Will implement SSE later
-        return Flux.empty();
+        return eventPublisher.getStream(videoId);
     }
 
     @Override
