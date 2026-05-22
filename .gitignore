@@ -36,3 +36,7 @@ application-prod.yml
 
 # Claude Code
 .claude/
+
+# But keep session memories in docs
+!docs/session-memories/*.jsonl
+!docs/session-memories/*.md
