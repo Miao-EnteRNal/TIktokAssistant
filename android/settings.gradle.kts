@@ -7,6 +7,13 @@ pluginManagement {
         google()
         gradlePluginPortal()
     }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.namespace == "org.jetbrains.kotlin") {
+                useVersion("1.9.22")
+            }
+        }
+    }
 }
 
 dependencyResolutionManagement {
