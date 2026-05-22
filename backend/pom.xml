@@ -68,13 +68,7 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Anthropic Java SDK for Claude API -->
-        <dependency>
-            <groupId>com.anthropic</groupId>
-            <artifactId>anthropic-java</artifactId>
-            <version>0.4.0-beta</version>
-        </dependency>
-
+        
         <!-- OkHttp MockWebServer for testing HTTP clients -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>

@@ -1,8 +1,5 @@
 package com.drama.service.impl;
 
-import com.anthropic.models.messages.Message;
-import com.anthropic.models.messages.MessageCreateParams;
-import com.anthropic.models.messages.ContentBlock;
 import com.drama.dto.GeneratedContentDto;
 import com.drama.service.AIContentService;
 import com.fasterxml.jackson.databind.JsonNode;
