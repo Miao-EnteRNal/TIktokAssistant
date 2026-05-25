@@ -20,6 +20,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.dramaapp.ui.components.VideoCard
 import com.example.dramaapp.ui.navigation.navigateToFullPlayer
+import com.example.dramaapp.ui.navigation.navigateToProfile
 import com.example.dramaapp.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,7 +63,7 @@ fun HomeScreen(
                     IconButton(onClick = { }) {
                         Icon(Icons.Filled.Search, "Search", tint = AppleTextSecondary)
                     }
-                    IconButton(onClick = { }) {
+                    IconButton(onClick = { navigateToProfile(navController) }) {
                         Icon(Icons.Filled.Person, "Profile", tint = AppleTextSecondary)
                     }
                 },

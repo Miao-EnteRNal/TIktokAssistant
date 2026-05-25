@@ -14,6 +14,7 @@ import com.example.dramaapp.ui.screen.player.FullPlayerScreen
 import com.example.dramaapp.ui.screen.auth.LoginScreen
 import com.example.dramaapp.ui.screen.auth.RegisterScreen
 import com.example.dramaapp.ui.screen.auth.RecoverScreen
+import com.example.dramaapp.ui.screen.profile.ProfileScreen
 
 @Composable
 fun DramaNavGraph(
@@ -59,6 +60,10 @@ fun DramaNavGraph(
                 videoTitle = "视频播放",
                 onBack = { navController.popBackStack() }
             )
+        }
+
+        composable(Screen.Profile.route) {
+            ProfileScreen(navController = navController)
         }
     }
 }

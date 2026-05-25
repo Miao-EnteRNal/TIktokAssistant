@@ -24,6 +24,7 @@ class UserPreferences @Inject constructor(
     private object PreferencesKeys {
         val USER_ID = longPreferencesKey("user_id")
         val USERNAME = stringPreferencesKey("username")
+        val AVATAR_URL = stringPreferencesKey("avatar_url")
     }
 
     val userId: Flow<Long?> = context.userDataStore.data
@@ -50,10 +51,37 @@ class UserPreferences @Inject constructor(
             preferences[PreferencesKeys.USERNAME]
         }
 
-    suspend fun saveUser(userId: Long, username: String) {
+    val avatarUrl: Flow<String?> = context.userDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(androidx.datastore.preferences.core.emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[PreferencesKeys.AVATAR_URL]
+        }
+
+    suspend fun saveUser(userId: Long, username: String, avatarUrl: String? = null) {
         context.userDataStore.edit { preferences ->
             preferences[PreferencesKeys.USER_ID] = userId
             preferences[PreferencesKeys.USERNAME] = username
+            if (avatarUrl != null) {
+                preferences[PreferencesKeys.AVATAR_URL] = avatarUrl
+            }
+        }
+    }
+
+    suspend fun updateUsername(username: String) {
+        context.userDataStore.edit { preferences ->
+            preferences[PreferencesKeys.USERNAME] = username
+        }
+    }
+
+    suspend fun updateAvatar(avatarUrl: String) {
+        context.userDataStore.edit { preferences ->
+            preferences[PreferencesKeys.AVATAR_URL] = avatarUrl
         }
     }
 
@@ -61,6 +89,7 @@ class UserPreferences @Inject constructor(
         context.userDataStore.edit { preferences ->
             preferences.remove(PreferencesKeys.USER_ID)
             preferences.remove(PreferencesKeys.USERNAME)
+            preferences.remove(PreferencesKeys.AVATAR_URL)
         }
     }
 }

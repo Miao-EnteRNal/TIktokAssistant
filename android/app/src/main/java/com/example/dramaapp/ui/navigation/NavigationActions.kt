@@ -9,6 +9,7 @@ sealed class Screen(val route: String) {
     object Login : Screen("login")
     object Register : Screen("register")
     object Recover : Screen("recover")
+    object Profile : Screen("profile")
 }
 
 fun navigateToVideoPlayer(navController: NavController, videoId: Long) {
@@ -17,4 +18,8 @@ fun navigateToVideoPlayer(navController: NavController, videoId: Long) {
 
 fun navigateToFullPlayer(navController: NavController, videoId: Long) {
     navController.navigate("full_player/$videoId")
+}
+
+fun navigateToProfile(navController: NavController) {
+    navController.navigate(Screen.Profile.route)
 }
