@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.dramaapp.ui.screen.home.HomeScreen
 import com.example.dramaapp.ui.screen.player.VideoPlayerScreen
+import com.example.dramaapp.ui.screen.player.FullPlayerScreen
 import com.example.dramaapp.ui.screen.auth.LoginScreen
 import com.example.dramaapp.ui.screen.auth.RegisterScreen
 import com.example.dramaapp.ui.screen.auth.RecoverScreen
@@ -46,6 +47,18 @@ fun DramaNavGraph(
         ) { backStackEntry ->
             val videoId = backStackEntry.arguments?.getLong("videoId") ?: return@composable
             VideoPlayerScreen(videoId = videoId)
+        }
+
+        composable(
+            route = Screen.FullPlayer.route,
+            arguments = listOf(navArgument("videoId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val videoId = backStackEntry.arguments?.getLong("videoId") ?: return@composable
+            FullPlayerScreen(
+                videoId = videoId,
+                videoTitle = "视频播放",
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }
