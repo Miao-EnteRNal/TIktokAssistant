@@ -89,7 +89,7 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(videos, key = { it.id }) { video ->
-                            VideoCard(video = video, onClick = { navigateToVideoPlayer(navController, video.id) })
+                            VideoCard(video = video, onClick = { navigateToFullPlayer(navController, video.id) })
                         }
                     }
                 }
