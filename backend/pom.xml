@@ -22,6 +22,12 @@
     </properties>
 
     <dependencies>
+        <!-- Spring Boot Web (for SseEmitter and traditional MVC) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
         <!-- Spring Boot WebFlux -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -68,7 +74,12 @@
             <scope>runtime</scope>
         </dependency>
 
-        
+        <!-- Spring Security Crypto for password hashing -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
         <!-- OkHttp MockWebServer for testing HTTP clients -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
