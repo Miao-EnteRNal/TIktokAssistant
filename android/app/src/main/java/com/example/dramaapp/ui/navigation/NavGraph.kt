@@ -8,7 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.dramaapp.ui.screen.video.VideoListScreen
+import com.example.dramaapp.ui.screen.home.HomeScreen
 import com.example.dramaapp.ui.screen.player.VideoPlayerScreen
 
 @Composable
@@ -20,7 +20,7 @@ fun DramaNavGraph(
         startDestination = Screen.VideoList.route
     ) {
         composable(Screen.VideoList.route) {
-            VideoListScreen(navController = navController)
+            HomeScreen(navController = navController)
         }
 
         composable(
