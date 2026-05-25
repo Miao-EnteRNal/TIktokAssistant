@@ -23,6 +23,7 @@ public class User {
     @Column(nullable = false)
     private String securityAnswerHash;
 
+    @Column(length = 255)
     private String avatar;
 
     private LocalDateTime createdAt;
