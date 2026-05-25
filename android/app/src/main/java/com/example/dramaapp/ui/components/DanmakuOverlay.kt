@@ -40,7 +40,7 @@ data class DanmakuRenderState(
     val endX: Float,
     val y: Float,
     var progress: Float = 0f,
-    val isActive: Boolean = true,
+    var isActive: Boolean = true,
     val speed: Float // Progress per millisecond
 )
 
