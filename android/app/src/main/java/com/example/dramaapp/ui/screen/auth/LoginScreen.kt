@@ -258,9 +258,7 @@ fun LoginScreen(
                     }
                 },
                 modifier = Modifier.padding(top = 8.dp)
-            ) { _, _ ->
-                // Click handled by ClickableText
-            }
+            )
         }
     }
 }

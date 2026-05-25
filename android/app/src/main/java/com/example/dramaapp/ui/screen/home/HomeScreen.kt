@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.dramaapp.ui.components.VideoCard
-import com.example.dramaapp.ui.navigation.navigateToVideoPlayer
+import com.example.dramaapp.ui.navigation.navigateToFullPlayer
 import com.example.dramaapp.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
