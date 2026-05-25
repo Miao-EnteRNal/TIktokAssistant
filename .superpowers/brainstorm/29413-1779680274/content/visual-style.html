@@ -1,0 +1,70 @@
+<h2>整体视觉风格</h2>
+<p class="subtitle">你希望 App 的整体风格是怎样的？</p>
+
+<div class="cards">
+  <div class="card" data-choice="modern-dark" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); border-radius: 8px; padding: 20px; color: white;">
+      <div style="display: flex; align-items: center; margin-bottom: 16px;">
+        <div style="width: 40px; height: 40px; background: #ff6b35; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold;">剧</div>
+        <span style="margin-left: 12px; font-size: 18px; font-weight: 600;">剧说</span>
+      </div>
+      <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+        <div style="height: 120px; background: linear-gradient(45deg, #ff6b35, #f7931e); border-radius: 8px; display: flex; align-items: center; justify-content: center;">🎬 视频</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <div style="flex: 1; height: 80px; background: rgba(255,255,255,0.1); border-radius: 8px;"></div>
+        <div style="flex: 1; height: 80px; background: rgba(255,255,255,0.1); border-radius: 8px;"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. 深色现代风</h3>
+      <p>类似B站风格，深色背景，橙色/粉色强调色，适合长时间观看</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="light-clean" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%); border-radius: 8px; padding: 20px; color: #333;">
+      <div style="display: flex; align-items: center; margin-bottom: 16px;">
+        <div style="width: 40px; height: 40px; background: #6200ee; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">剧</div>
+        <span style="margin-left: 12px; font-size: 18px; font-weight: 600; color: #333;">剧说</span>
+      </div>
+      <div style="background: white; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <div style="height: 120px; background: linear-gradient(45deg, #6200ee, #3700b3); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white;">🎬 视频</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <div style="flex: 1; height: 80px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"></div>
+        <div style="flex: 1; height: 80px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. 浅色简约风</h3>
+      <p>明亮干净，白色/浅灰背景，紫色强调色，适合日间使用</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="gradient-vibrant" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; padding: 20px; color: white;">
+      <div style="display: flex; align-items: center; margin-bottom: 16px;">
+        <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">剧</div>
+        <span style="margin-left: 12px; font-size: 18px; font-weight: 600;">剧说</span>
+      </div>
+      <div style="background: rgba(255,255,255,0.15); border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+        <div style="height: 120px; background: linear-gradient(45deg, #f093fb, #f5576c); border-radius: 8px; display: flex; align-items: center; justify-content: center;">🎬 视频</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <div style="flex: 1; height: 80px; background: rgba(255,255,255,0.15); border-radius: 8px;"></div>
+        <div style="flex: 1; height: 80px; background: rgba(255,255,255,0.15); border-radius: 8px;"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. 渐变活力风</h3>
+      <p>多彩渐变背景，年轻活力感，适合年轻用户群体</p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top: 24px; padding: 16px; background: rgba(102, 126, 234, 0.1); border-radius: 8px;">
+  <p style="margin: 0; font-size: 14px; color: #666;">
+    💡 <strong>建议</strong>：考虑到视频播放体验和弹幕显示，深色现代风(A)是最佳选择，类似B站风格，用户习惯度高，弹幕在深色背景上更清晰。
+  </p>
+</div>

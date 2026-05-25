@@ -1,11 +1,15 @@
 package com.example.dramaapp.di
 
 import com.example.dramaapp.data.repository.AuthRepositoryImpl
+import com.example.dramaapp.data.repository.CommentRepositoryImpl
+import com.example.dramaapp.data.repository.DanmakuRepositoryImpl
 import com.example.dramaapp.data.repository.VideoRepositoryImpl
 import com.example.dramaapp.data.repository.HighlightRepositoryImpl
 import com.example.dramaapp.data.repository.InteractionRepositoryImpl
 import com.example.dramaapp.data.repository.BranchRepositoryImpl
 import com.example.dramaapp.domain.repository.AuthRepository
+import com.example.dramaapp.domain.repository.CommentRepository
+import com.example.dramaapp.domain.repository.DanmakuRepository
 import com.example.dramaapp.domain.repository.VideoRepository
 import com.example.dramaapp.domain.repository.HighlightRepository
 import com.example.dramaapp.domain.repository.InteractionRepository
@@ -39,4 +43,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCommentRepository(impl: CommentRepositoryImpl): CommentRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDanmakuRepository(impl: DanmakuRepositoryImpl): DanmakuRepository
 }

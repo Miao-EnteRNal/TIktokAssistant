@@ -11,6 +11,7 @@ public class Video {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "seriesId")
     private Long seriesId;
 
     private Integer episode;
@@ -24,10 +25,6 @@ public class Video {
     private String status;
 
     private LocalDateTime createdAt;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "seriesId", insertable = false, updatable = false)
-    private Series series;
 
     // Default constructor
     public Video() {
@@ -96,14 +93,6 @@ public class Video {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
-    }
-
-    public Series getSeries() {
-        return series;
-    }
-
-    public void setSeries(Series series) {
-        this.series = series;
     }
 
     @PrePersist

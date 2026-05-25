@@ -1,0 +1,147 @@
+<h2>评论区设计</h2>
+<p class="subtitle">类似B站的评论交互体验</p>
+
+<div class="mockup">
+  <div class="mockup-header">Preview: 视频评论区（底部弹出）</div>
+  <div class="mockup-body" style="background: #f5f5f7; padding: 0;">
+
+    <!-- 评论头部 -->
+    <div style="background: white; padding: 16px; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 18px; font-weight: 600; color: #1d1d1f;">评论</span>
+        <span style="font-size: 14px; color: #86868b;">(1,280)</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <span style="font-size: 14px; color: #007aff;">最热</span>
+        <span style="font-size: 14px; color: #86868b;">最新</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#86868b"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </div>
+    </div>
+
+    <!-- 评论列表 -->
+    <div style="padding: 0 16px; background: white;">
+      <!-- 评论项1 -->
+      <div style="padding: 16px 0; border-bottom: 1px solid #f0f0f0;">
+        <div style="display: flex; gap: 12px;">
+          <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b35, #f7931e); border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">小</div>
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 14px; font-weight: 500; color: #1d1d1f;">小明同学</span>
+              <span style="font-size: 11px; color: #86868b; background: #f5f5f7; padding: 2px 6px; border-radius: 4px;">UP主置顶</span>
+            </div>
+            <p style="margin: 8px 0; font-size: 14px; color: #333; line-height: 1.5;">这部剧真的太好看了！男主的演技在线，剧情也很紧凑，期待后面的更新！</p>
+            <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: #86868b;">
+              <span>2小时前</span>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#ff3b30"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>2.3k</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#86868b"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+                <span>回复</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 评论项2 -->
+      <div style="padding: 16px 0; border-bottom: 1px solid #f0f0f0;">
+        <div style="display: flex; gap: 12px;">
+          <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">剧</div>
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 14px; font-weight: 500; color: #1d1d1f;">剧荒少女</span>
+            </div>
+            <p style="margin: 8px 0; font-size: 14px; color: #333; line-height: 1.5;">终于找到一部好看的短剧了，女主颜值也很在线 💕</p>
+            <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: #86868b;">
+              <span>5小时前</span>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#86868b"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.55 13.56L10.5 11.5l3-1.5-1.05 6.56z"/></svg>
+                <span>856</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#86868b"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+                <span>回复</span>
+              </div>
+            </div>
+
+            <!-- 子评论 -->
+            <div style="margin-top: 12px; padding: 12px; background: #f9f9f9; border-radius: 8px;">
+              <div style="display: flex; gap: 8px;">
+                <div style="width: 28px; height: 28px; background: #e0e0e0; border-radius: 50%; flex-shrink: 0;"></div>
+                <div style="flex: 1;">
+                  <span style="font-size: 13px; font-weight: 500; color: #1d1d1f;">追剧达人</span>
+                  <span style="font-size: 13px; color: #333;">：同感！已经安利给朋友了</span>
+                  <div style="margin-top: 4px; font-size: 11px; color: #86868b;">3小时前 · <span style="color: #007aff;">赞 128</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 评论项3 -->
+      <div style="padding: 16px 0;">
+        <div style="display: flex; gap: 12px;">
+          <div style="width: 40px; height: 40px; background: #e0e0e0; border-radius: 50%; flex-shrink: 0;"></div>
+          <div style="flex: 1;">
+            <span style="font-size: 14px; font-weight: 500; color: #1d1d1f;">用户_8832</span>
+            <p style="margin: 8px 0; font-size: 14px; color: #333; line-height: 1.5;">每天等更新，太上头了 😭</p>
+            <div style="display: flex; align-items: center; gap: 20px; font-size: 12px; color: #86868b;">
+              <span>昨天</span>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#86868b"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.55 13.56L10.5 11.5l3-1.5-1.05 6.56z"/></svg>
+                <span>432</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#86868b"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+                <span>回复</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 评论输入框 -->
+    <div style="position: sticky; bottom: 0; background: white; border-top: 1px solid #e5e5e5; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+      <div style="flex: 1; background: #f5f5f7; border-radius: 20px; padding: 10px 16px; color: #86868b; font-size: 14px;">发一条友善的评论吧</div>
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#86868b"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#007aff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top: 20px; padding: 16px; background: rgba(0, 122, 255, 0.08); border-radius: 12px;">
+  <h4 style="margin: 0 0 8px 0; color: #1d1d1f;">✨ 评论功能要点</h4>
+  <ul style="margin: 0; padding-left: 20px; color: #555; font-size: 14px; line-height: 1.8;">
+    <li>底部弹出式评论面板，不影响视频播放</li>
+    <li>支持排序：最热 / 最新</li>
+    <li>评论支持点赞、回复、嵌套子评论</li>
+    <li>UP主可置顶评论</li>
+    <li>输入框支持表情和发送</li>
+  </ul>
+</div>
+
+<div style="margin-top: 20px;">
+  <h3>评论区设计满意吗？</h3>
+  <div class="options">
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>满意，继续用户系统设计</h3>
+        <p>登录/注册/密保找回密码</p>
+      </div>
+    </div>
+    <div class="option" data-choice="tweak" onclick="toggleSelect(this)">
+      <div class="letter">✎</div>
+      <div class="content">
+        <h3>需要调整</h3>
+        <p>请告诉我需要改哪里</p>
+      </div>
+    </div>
+  </div>
+</div>

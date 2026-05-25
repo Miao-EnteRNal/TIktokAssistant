@@ -12,7 +12,7 @@ data class InteractionDto(
     val highlightId: Long,
 
     @SerialName("userId")
-    val userId: String,
+    val userId: Long,
 
     @SerialName("interactionType")
     val interactionType: String,

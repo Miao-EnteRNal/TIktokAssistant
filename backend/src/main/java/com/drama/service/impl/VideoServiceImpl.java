@@ -4,7 +4,6 @@ import com.drama.dto.VideoDto;
 import com.drama.entity.Video;
 import com.drama.repository.VideoRepository;
 import com.drama.service.VideoService;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -22,7 +21,6 @@ public class VideoServiceImpl implements VideoService {
     }
 
     @Override
-    @Cacheable(value = "videos", key = "'all'")
     public Flux<VideoDto> getAllVideos() {
         return Mono.fromCallable(() -> videoRepository.findAll())
                 .subscribeOn(Schedulers.boundedElastic())
@@ -30,7 +28,6 @@ public class VideoServiceImpl implements VideoService {
     }
 
     @Override
-    @Cacheable(value = "videos", key = "#id")
     public Mono<VideoDto> getVideoById(Long id) {
         return Mono.fromCallable(() -> videoRepository.findById(id))
                 .subscribeOn(Schedulers.boundedElastic())
@@ -39,7 +36,6 @@ public class VideoServiceImpl implements VideoService {
     }
 
     @Override
-    @Cacheable(value = "videos", key = "'series:' + #seriesId")
     public Flux<VideoDto> getVideosBySeriesId(Long seriesId) {
         return Mono.fromCallable(() -> videoRepository.findBySeriesId(seriesId))
                 .subscribeOn(Schedulers.boundedElastic())

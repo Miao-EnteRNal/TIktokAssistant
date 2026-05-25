@@ -10,6 +10,7 @@ public class Highlight {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "videoId")
     private Long videoId;
 
     private Integer timestamp;
@@ -25,10 +26,6 @@ public class Highlight {
     private String interactionType;
 
     private String config;
-
-    @ManyToOne
-    @JoinColumn(name = "videoId", insertable = false, updatable = false)
-    private Video video;
 
     // Default constructor
     public Highlight() {
@@ -105,13 +102,5 @@ public class Highlight {
 
     public void setConfig(String config) {
         this.config = config;
-    }
-
-    public Video getVideo() {
-        return video;
-    }
-
-    public void setVideo(Video video) {
-        this.video = video;
     }
 }

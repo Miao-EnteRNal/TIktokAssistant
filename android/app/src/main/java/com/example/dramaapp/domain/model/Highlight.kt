@@ -11,10 +11,24 @@ data class Highlight(
     val interactionType: String,
     val config: String
 ) {
-    fun parseConfig(): Map<String, Any> {
-        // Helper method to parse config JSON string into a map
+    fun parseConfig(): Map<String, String> {
+        // Simple JSON string parsing - returns raw string values
         return try {
-            kotlinx.serialization.json.Json.decodeFromString<Map<String, Any>>(config)
+            if (config.isBlank()) emptyMap()
+            else {
+                // Simple key-value parsing for basic JSON config
+                config.removeSurrounding("{", "}")
+                    .split(",")
+                    .mapNotNull { pair ->
+                        val parts = pair.split(":")
+                        if (parts.size == 2) {
+                            val key = parts[0].trim().removeSurrounding("\"")
+                            val value = parts[1].trim().removeSurrounding("\"")
+                            key to value
+                        } else null
+                    }
+                    .toMap()
+            }
         } catch (e: Exception) {
             emptyMap()
         }

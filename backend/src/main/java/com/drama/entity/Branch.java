@@ -2,8 +2,6 @@ package com.drama.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "branches")
@@ -13,6 +11,7 @@ public class Branch {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "videoId")
     private Long videoId;
 
     private Integer timestamp;
@@ -24,9 +23,6 @@ public class Branch {
     private Boolean isActive;
 
     private LocalDateTime createdAt;
-
-    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL)
-    private List<BranchOption> options = new ArrayList<>();
 
     // Default constructor
     public Branch() {
@@ -87,14 +83,6 @@ public class Branch {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
-    }
-
-    public List<BranchOption> getOptions() {
-        return options;
-    }
-
-    public void setOptions(List<BranchOption> options) {
-        this.options = options;
     }
 
     @PrePersist

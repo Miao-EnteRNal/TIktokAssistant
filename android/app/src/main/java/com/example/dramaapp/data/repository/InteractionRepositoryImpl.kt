@@ -21,7 +21,7 @@ class InteractionRepositoryImpl @Inject constructor(
             val dto = InteractionDto(
                 id = 0,
                 highlightId = highlightId,
-                userId = userId.toString(),
+                userId = userId,
                 interactionType = type,
                 content = content ?: "",
                 createdAt = ""

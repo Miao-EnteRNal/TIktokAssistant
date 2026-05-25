@@ -1,0 +1,139 @@
+<h2>播放器 + 弹幕界面设计</h2>
+<p class="subtitle">类似B站的全屏播放体验，含弹幕控制</p>
+
+<div class="mockup">
+  <div class="mockup-header">Preview: 全屏播放器界面</div>
+  <div class="mockup-body" style="background: #000; padding: 0; position: relative; height: 400px; overflow: hidden;">
+
+    <!-- 视频区域 -->
+    <div style="position: absolute; inset: 0; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center;">
+      <div style="font-size: 48px; opacity: 0.3;">🎬</div>
+    </div>
+
+    <!-- 弹幕层 -->
+    <div style="position: absolute; inset: 0; pointer-events: none;">
+      <div style="position: absolute; top: 15%; left: 100%; white-space: nowrap; animation: danmu 8s linear infinite; color: #fff; font-size: 14px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">这也太好看了吧！！</div>
+      <div style="position: absolute; top: 30%; left: 100%; white-space: nowrap; animation: danmu 10s linear infinite; animation-delay: 1s; color: #fff; font-size: 16px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">男主好帅啊啊啊</div>
+      <div style="position: absolute; top: 45%; left: 100%; white-space: nowrap; animation: danmu 12s linear infinite; animation-delay: 2s; color: #ffeb3b; font-size: 14px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">女主也很漂亮诶</div>
+      <div style="position: absolute; top: 60%; left: 100%; white-space: nowrap; animation: danmu 9s linear infinite; animation-delay: 3s; color: #4fc3f7; font-size: 15px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">前方高能预警！！！</div>
+      <div style="position: absolute; top: 75%; left: 100%; white-space: nowrap; animation: danmu 11s linear infinite; animation-delay: 0.5s; color: #fff; font-size: 13px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">剧情反转了卧槽</div>
+    </div>
+
+    <!-- 顶部控制栏 -->
+    <div style="position: absolute; top: 0; left: 0; right: 0; padding: 12px 16px; background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 100%); display: flex; align-items: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      <span style="margin-left: 12px; color: white; font-size: 16px; font-weight: 500;">霸道总裁爱上我 第1集</span>
+      <div style="margin-left: auto; display: flex; gap: 16px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.55-3.07 1.56-4.84s-3.19-2.43-5.03-1.47l-1.2.5-.26-1.21C13.66 1.52 11.62.43 9.62 1c-2 .58-3.2 2.58-2.69 4.56l.26 1.21-1.2-.5C4.15 5.31 2 6.07 1.19 7.87s.02 3.77 1.87 4.69l1.2.5-1.43.76c-1.84.96-2.55 3.07-1.56 4.84s3.19 2.43 5.03 1.47l1.2-.5.26 1.21c.51 2.02 2.55 3.11 4.55 2.54 2-.58 3.2-2.58 2.69-4.56l-.26-1.21 1.2.5c1.85.77 4-.01 4.81-1.81s-.02-3.77-1.87-4.69z"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+      </div>
+    </div>
+
+    <!-- 中央播放/暂停按钮 -->
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 16px; background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, transparent 100%);">
+      <!-- 进度条 -->
+      <div style="margin-bottom: 12px;">
+        <div style="height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; position: relative;">
+          <div style="position: absolute; left: 0; top: 0; width: 35%; height: 100%; background: #007aff; border-radius: 2px;"></div>
+          <div style="position: absolute; left: 35%; top: 50%; transform: translate(-50%, -50%); width: 12px; height: 12px; background: white; border-radius: 50%;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: rgba(255,255,255,0.7);">
+          <span>01:15</span>
+          <span>03:24</span>
+        </div>
+      </div>
+
+      <!-- 控制按钮 -->
+      <div style="display: flex; align-items: center; gap: 20px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M17.66 11.2C17.43 10.9 17.2 10.61 17 10.34l.01-.01c1.1-1.44 1.72-2.91 1.72-4.33 0-.81-.19-1.56-.56-2.21-.36-.64-.88-1.14-1.53-1.47-.64-.33-1.38-.5-2.17-.5-.99 0-1.89.29-2.67.84-.59.42-1.07.96-1.43 1.6-.36-.64-.84-1.18-1.43-1.6C8.15 2.19 7.25 1.9 6.26 1.9c-.79 0-1.53.17-2.17.5-.65.33-1.17.83-1.53 1.47-.37.65-.56 1.4-.56 2.21 0 1.42.62 2.89 1.72 4.33l.01.01c.2.27.43.56.66.85C5.21 12.01 7 14.08 7 17v1h2v-1c0-2.27-1.22-4.04-2.47-5.79-.24-.33-.47-.66-.69-.97l-.01-.01c-.87-1.14-1.33-2.07-1.33-2.93 0-.44.1-.82.29-1.13.19-.32.46-.57.79-.74.33-.17.72-.26 1.15-.26.58 0 1.09.18 1.54.54.49.39.89.96 1.16 1.67l.3.78h1.54l.3-.78c.27-.71.67-1.28 1.16-1.67.45-.36.96-.54 1.54-.54.43 0 .82.09 1.15.26.33.17.6.42.79.74.19.31.29.69.29 1.13 0 .86-.46 1.79-1.33 2.93l-.01.01c-.22.31-.45.64-.69.97C10.22 12.96 9 14.73 9 17v1h2v-1c0-2.92 1.79-4.99 3.34-7.15z"/></svg>
+
+        <!-- 弹幕控制组 -->
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 16px; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px;">
+          <div style="display: flex; align-items: center; gap: 4px; color: white; font-size: 12px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#4fc3f7"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+            <span>弹幕</span>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M3 17v2h6v-2H3zM3 5v2h8V5H3zm8 14h2v-6h6v-2h-8v8zm2-14v2h8V5h-8z"/></svg>
+        </div>
+
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes danmu {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100vw - 100%)); }
+}
+</style>
+
+<div style="margin-top: 20px;">
+  <h3>弹幕控制面板（点击弹幕图标后展开）</h3>
+  <div class="mockup" style="margin-top: 12px;">
+    <div class="mockup-body" style="background: #1a1a1a; padding: 16px; border-radius: 12px;">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+        <!-- 弹幕开关 -->
+        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+          <div style="color: #86868b; font-size: 12px; margin-bottom: 8px;">弹幕显示</div>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="color: white; font-size: 14px;">开启</span>
+            <div style="width: 44px; height: 24px; background: #007aff; border-radius: 12px; position: relative;">
+              <div style="position: absolute; right: 2px; top: 2px; width: 20px; height: 20px; background: white; border-radius: 50%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 弹幕字号 -->
+        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+          <div style="color: #86868b; font-size: 12px; margin-bottom: 8px;">弹幕字号</div>
+          <div style="display: flex; gap: 8px;">
+            <div style="padding: 6px 12px; background: rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 12px;">小</div>
+            <div style="padding: 6px 12px; background: #007aff; border-radius: 6px; color: white; font-size: 12px;">中</div>
+            <div style="padding: 6px 12px; background: rgba(255,255,255,0.1); border-radius: 6px; color: white; font-size: 12px;">大</div>
+          </div>
+        </div>
+
+        <!-- 弹幕透明度 -->
+        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; grid-column: span 2;">
+          <div style="color: #86868b; font-size: 12px; margin-bottom: 8px;">弹幕透明度</div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; position: relative;">
+              <div style="position: absolute; left: 60%; top: 50%; transform: translate(-50%, -50%); width: 16px; height: 16px; background: white; border-radius: 50%;"></div>
+              <div style="position: absolute; left: 0; top: 0; width: 60%; height: 100%; background: #007aff; border-radius: 2px;"></div>
+            </div>
+            <span style="color: white; font-size: 14px;">60%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top: 20px;">
+  <h3>这个播放器设计满意吗？</h3>
+  <div class="options">
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>满意，继续评论区设计</h3>
+        <p>全屏播放器 + 弹幕控制已完成</p>
+      </div>
+    </div>
+    <div class="option" data-choice="tweak" onclick="toggleSelect(this)">
+      <div class="letter">✎</div>
+      <div class="content">
+        <h3>需要调整</h3>
+        <p>请告诉我需要改哪里</p>
+      </div>
+    </div>
+  </div>
+</div>

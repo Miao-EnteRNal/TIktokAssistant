@@ -10,6 +10,7 @@ public class BranchOption {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "branchId")
     private Long branchId;
 
     private String optionText;
@@ -19,10 +20,6 @@ public class BranchOption {
     private String promptTemplate;
 
     private Integer sortOrder;
-
-    @ManyToOne
-    @JoinColumn(name = "branchId", insertable = false, updatable = false)
-    private Branch branch;
 
     // Default constructor
     public BranchOption() {
@@ -75,13 +72,5 @@ public class BranchOption {
 
     public void setSortOrder(Integer sortOrder) {
         this.sortOrder = sortOrder;
-    }
-
-    public Branch getBranch() {
-        return branch;
-    }
-
-    public void setBranch(Branch branch) {
-        this.branch = branch;
     }
 }

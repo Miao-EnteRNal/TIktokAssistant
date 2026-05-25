@@ -69,8 +69,8 @@ class UserPreferencesDataSource @Inject constructor(
 
     suspend fun clearPlaybackPosition() {
         context.dataStore.edit { preferences ->
-            remove(PreferencesKeys.PLAYBACK_POSITION)
-            remove(PreferencesKeys.VIDEO_ID_FOR_POSITION)
+            preferences.remove(PreferencesKeys.PLAYBACK_POSITION)
+            preferences.remove(PreferencesKeys.VIDEO_ID_FOR_POSITION)
         }
     }
 }

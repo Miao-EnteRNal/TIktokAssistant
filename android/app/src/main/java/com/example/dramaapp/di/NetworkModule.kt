@@ -2,6 +2,8 @@ package com.example.dramaapp.di
 
 import com.example.dramaapp.data.remote.api.AuthApi
 import com.example.dramaapp.data.remote.api.BranchApi
+import com.example.dramaapp.data.remote.api.CommentApi
+import com.example.dramaapp.data.remote.api.DanmakuApi
 import com.example.dramaapp.data.remote.api.HighlightApi
 import com.example.dramaapp.data.remote.api.InteractionApi
 import com.example.dramaapp.data.remote.api.VideoApi
@@ -86,5 +88,17 @@ object NetworkModule {
     @Singleton
     fun provideAuthApi(retrofit: Retrofit): AuthApi {
         return retrofit.create(AuthApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCommentApi(retrofit: Retrofit): CommentApi {
+        return retrofit.create(CommentApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDanmakuApi(retrofit: Retrofit): DanmakuApi {
+        return retrofit.create(DanmakuApi::class.java)
     }
 }

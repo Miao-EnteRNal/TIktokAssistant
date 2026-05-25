@@ -1,5 +1,6 @@
 package com.example.dramaapp.di
 
+import android.content.Context
 import androidx.room.Room
 import com.example.dramaapp.data.local.database.AppDatabase
 import com.example.dramaapp.data.local.datasource.LocalDataSource
@@ -8,6 +9,7 @@ import com.example.dramaapp.data.local.database.dao.VideoDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -17,7 +19,7 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideAppDatabase(context: android.content.Context): AppDatabase {
+    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,

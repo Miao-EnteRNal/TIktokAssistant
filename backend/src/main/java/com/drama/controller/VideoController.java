@@ -15,7 +15,7 @@ import reactor.core.publisher.Mono;
  * @author Drama Platform Team
  */
 @RestController
-@RequestMapping("/api/videos")
+@RequestMapping("/api")
 public class VideoController {
 
     private final VideoService videoService;
@@ -25,11 +25,19 @@ public class VideoController {
     }
 
     /**
+     * Health check endpoint
+     */
+    @GetMapping("/health")
+    public Mono<String> health() {
+        return Mono.just("OK");
+    }
+
+    /**
      * Get all videos
      *
      * @return Flux of all VideoDto objects
      */
-    @GetMapping
+    @GetMapping("/videos")
     public Flux<VideoDto> getAllVideos() {
         return videoService.getAllVideos();
     }
@@ -40,7 +48,7 @@ public class VideoController {
      * @param id the video ID
      * @return Mono of VideoDto
      */
-    @GetMapping("/{id}")
+    @GetMapping("/videos/{id}")
     public Mono<VideoDto> getVideo(@PathVariable Long id) {
         return videoService.getVideoById(id);
     }
@@ -51,7 +59,7 @@ public class VideoController {
      * @param seriesId the series ID
      * @return Flux of VideoDto objects
      */
-    @GetMapping("/series/{seriesId}")
+    @GetMapping("/videos/series/{seriesId}")
     public Flux<VideoDto> getVideosBySeries(@PathVariable Long seriesId) {
         return videoService.getVideosBySeriesId(seriesId);
     }

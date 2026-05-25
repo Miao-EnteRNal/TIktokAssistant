@@ -5,10 +5,11 @@ import com.example.dramaapp.domain.usecase.GetVideoUseCase
 import com.example.dramaapp.domain.usecase.GetHighlightsUseCase
 import com.example.dramaapp.domain.usecase.CreateInteractionUseCase
 import com.example.dramaapp.domain.usecase.GetBranchesUseCase
+import com.example.dramaapp.domain.usecase.GenerateContentUseCase
 import dagger.Module
 import dagger.hilt.InstallIn
-import dagger.hilt.components.ViewModelComponent
+import dagger.hilt.components.SingletonComponent
 
 @Module
-@InstallIn(ViewModelComponent::class)
+@InstallIn(SingletonComponent::class)
 object UseCaseModule

@@ -11,6 +11,7 @@ public class Interaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "highlightId")
     private Long highlightId;
 
     private Long userId;
@@ -20,10 +21,6 @@ public class Interaction {
     private String content;
 
     private LocalDateTime createdAt;
-
-    @ManyToOne
-    @JoinColumn(name = "highlightId", insertable = false, updatable = false)
-    private Highlight highlight;
 
     // Default constructor
     public Interaction() {
@@ -76,14 +73,6 @@ public class Interaction {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
-    }
-
-    public Highlight getHighlight() {
-        return highlight;
-    }
-
-    public void setHighlight(Highlight highlight) {
-        this.highlight = highlight;
     }
 
     @PrePersist
