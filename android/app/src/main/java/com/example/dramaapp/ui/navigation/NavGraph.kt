@@ -10,6 +10,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.dramaapp.ui.screen.home.HomeScreen
 import com.example.dramaapp.ui.screen.player.VideoPlayerScreen
+import com.example.dramaapp.ui.screen.auth.LoginScreen
+import com.example.dramaapp.ui.screen.auth.RegisterScreen
+import com.example.dramaapp.ui.screen.auth.RecoverScreen
 
 @Composable
 fun DramaNavGraph(
@@ -17,8 +20,20 @@ fun DramaNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.VideoList.route
+        startDestination = Screen.Login.route
     ) {
+        composable(Screen.Login.route) {
+            LoginScreen(navController = navController)
+        }
+
+        composable(Screen.Register.route) {
+            RegisterScreen(navController = navController)
+        }
+
+        composable(Screen.Recover.route) {
+            RecoverScreen(navController = navController)
+        }
+
         composable(Screen.VideoList.route) {
             HomeScreen(navController = navController)
         }
