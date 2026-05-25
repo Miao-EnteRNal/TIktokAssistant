@@ -13,9 +13,13 @@ class AuthRepositoryImpl @Inject constructor(
     private val userPreferences: UserPreferences
 ) : AuthRepository {
 
-    override suspend fun register(username: String, password: String): Result<User> {
+    override suspend fun register(username: String, password: String, securityAnswer: String): Result<User> {
         return try {
-            val request = AuthRequest(username = username, password = password)
+            val request = AuthRequest(
+                username = username,
+                password = password,
+                securityAnswer = securityAnswer
+            )
             val response = authApi.register(request)
 
             if (response.success && response.userId != null && response.username != null) {
@@ -26,7 +30,7 @@ class AuthRepositoryImpl @Inject constructor(
                 userPreferences.saveUser(user.id, user.username)
                 Result.success(user)
             } else {
-                Result.failure(Exception(response.message ?: "Registration failed"))
+                Result.failure(Exception(response.message ?: "注册失败"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -46,7 +50,7 @@ class AuthRepositoryImpl @Inject constructor(
                 userPreferences.saveUser(user.id, user.username)
                 Result.success(user)
             } else {
-                Result.failure(Exception(response.message ?: "Login failed"))
+                Result.failure(Exception(response.message ?: "登录失败"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -60,22 +64,27 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.success && response.securityQuestion != null) {
                 Result.success(response.securityQuestion)
             } else {
-                Result.failure(Exception(response.message ?: "Failed to get security question"))
+                Result.failure(Exception(response.message ?: "获取安全问题失败"))
             }
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
-    override suspend fun recoverPassword(username: String, securityAnswer: String): Result<String> {
+    override suspend fun recoverPassword(username: String, securityAnswer: String, newPassword: String): Result<String> {
         return try {
-            val request = AuthRequest(username = username, password = "", securityAnswer = securityAnswer)
+            val request = AuthRequest(
+                username = username,
+                password = newPassword,
+                securityAnswer = securityAnswer,
+                newPassword = newPassword
+            )
             val response = authApi.recoverPassword(request)
 
             if (response.success) {
-                Result.success(response.message ?: "Password recovered successfully")
+                Result.success(response.message ?: "密码重置成功")
             } else {
-                Result.failure(Exception(response.message ?: "Password recovery failed"))
+                Result.failure(Exception(response.message ?: "密码恢复失败"))
             }
         } catch (e: Exception) {
             Result.failure(e)

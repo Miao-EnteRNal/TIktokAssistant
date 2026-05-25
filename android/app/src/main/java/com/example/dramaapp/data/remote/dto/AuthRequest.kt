@@ -12,5 +12,9 @@ data class AuthRequest(
     val password: String,
 
     @SerialName("securityAnswer")
-    val securityAnswer: String? = null
+    val securityAnswer: String? = null,
+
+    // For password recovery - the new password to set
+    @SerialName("newPassword")
+    val newPassword: String? = null
 )

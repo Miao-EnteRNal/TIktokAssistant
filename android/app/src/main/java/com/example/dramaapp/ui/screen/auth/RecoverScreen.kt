@@ -3,16 +3,22 @@ package com.example.dramaapp.ui.screen.auth
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -28,15 +34,15 @@ fun RecoverScreen(
 ) {
     var username by remember { mutableStateOf("") }
     var securityAnswer by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     val authState by viewModel.authState.collectAsState()
 
     LaunchedEffect(authState) {
         when (authState) {
-            is AuthState.SecurityQuestionLoaded -> {
-                // Question loaded, show answer input
-            }
             is AuthState.PasswordRecovered -> {
                 // Password recovered, navigate to login
                 navController.popBackStack(Screen.Recover.route, inclusive = true)
@@ -105,10 +111,29 @@ fun RecoverScreen(
             )
 
             Text(
-                text = "输入用户名获取安全问题",
+                text = "通过密保问题重置密码",
                 fontSize = 14.sp,
                 color = AppleTextSecondary
             )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Step indicator
+            val currentStep = when (authState) {
+                is AuthState.SecurityQuestionLoaded -> 2
+                else -> 1
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                StepIndicator(step = 1, currentStep = currentStep, label = "输入用户名")
+                StepConnector(isActive = currentStep >= 2)
+                StepIndicator(step = 2, currentStep = currentStep, label = "验证密保")
+                StepConnector(isActive = currentStep >= 3)
+                StepIndicator(step = 3, currentStep = currentStep, label = "设置密码")
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -120,11 +145,14 @@ fun RecoverScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
+                enabled = authState !is AuthState.SecurityQuestionLoaded,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = AppleBlue,
                     unfocusedBorderColor = AppleDivider,
                     focusedLabelColor = AppleBlue,
-                    cursorColor = AppleBlue
+                    cursorColor = AppleBlue,
+                    disabledBorderColor = AppleDivider,
+                    disabledTextColor = AppleTextSecondary
                 )
             )
 
@@ -167,6 +195,64 @@ fun RecoverScreen(
                         cursorColor = AppleBlue
                     )
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // New password input
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text("新密码") },
+                    singleLine = true,
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                imageVector = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                                contentDescription = if (passwordVisible) "隐藏密码" else "显示密码",
+                                tint = AppleTextSecondary
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AppleBlue,
+                        unfocusedBorderColor = AppleDivider,
+                        focusedLabelColor = AppleBlue,
+                        cursorColor = AppleBlue
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Confirm password input
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it },
+                    label = { Text("确认新密码") },
+                    singleLine = true,
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                imageVector = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                                contentDescription = if (passwordVisible) "隐藏密码" else "显示密码",
+                                tint = AppleTextSecondary
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AppleBlue,
+                        unfocusedBorderColor = AppleDivider,
+                        focusedLabelColor = AppleBlue,
+                        cursorColor = AppleBlue
+                    )
+                )
             }
 
             // Error message
@@ -197,11 +283,17 @@ fun RecoverScreen(
                     errorMessage = null
                     when {
                         username.isBlank() -> errorMessage = "请输入用户名"
-                        authState is AuthState.SecurityQuestionLoaded && securityAnswer.isBlank() ->
-                            errorMessage = "请回答安全问题"
                         authState is AuthState.SecurityQuestionLoaded -> {
-                            val state = authState as AuthState.SecurityQuestionLoaded
-                            viewModel.recoverPassword(state.username, securityAnswer)
+                            when {
+                                securityAnswer.isBlank() -> errorMessage = "请回答安全问题"
+                                newPassword.isBlank() -> errorMessage = "请输入新密码"
+                                newPassword.length < 6 -> errorMessage = "密码至少6位"
+                                newPassword != confirmPassword -> errorMessage = "两次密码不一致"
+                                else -> {
+                                    val state = authState as AuthState.SecurityQuestionLoaded
+                                    viewModel.recoverPassword(state.username, securityAnswer, newPassword)
+                                }
+                            }
                         }
                         else -> viewModel.loadSecurityQuestion(username)
                     }
@@ -221,7 +313,7 @@ fun RecoverScreen(
                     )
                 } else {
                     Text(
-                        text = if (authState is AuthState.SecurityQuestionLoaded) "验证" else "获取安全问题",
+                        text = if (authState is AuthState.SecurityQuestionLoaded) "重置密码" else "获取安全问题",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -254,4 +346,51 @@ fun RecoverScreen(
             }
         }
     }
+}
+
+@Composable
+private fun StepIndicator(
+    step: Int,
+    currentStep: Int,
+    label: String
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = if (step <= currentStep) AppleBlue else AppleDivider,
+            modifier = Modifier.size(32.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Text(
+                    text = step.toString(),
+                    color = if (step <= currentStep) Color.White else AppleTextSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = label,
+            fontSize = 10.sp,
+            color = if (step <= currentStep) AppleTextPrimary else AppleTextSecondary
+        )
+    }
+}
+
+@Composable
+private fun StepConnector(
+    isActive: Boolean
+) {
+    Box(
+        modifier = Modifier
+            .width(24.dp)
+            .height(2.dp)
+            .background(if (isActive) AppleBlue else AppleDivider)
+    )
 }

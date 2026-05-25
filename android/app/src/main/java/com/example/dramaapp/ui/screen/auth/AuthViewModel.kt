@@ -57,7 +57,7 @@ class AuthViewModel @Inject constructor(
     fun register(username: String, password: String, securityAnswer: String) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
-            authRepository.register(username, password)
+            authRepository.register(username, password, securityAnswer)
                 .onSuccess { user ->
                     _currentUser.value = user
                     _authState.value = AuthState.Success(user)
@@ -81,10 +81,10 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun recoverPassword(username: String, securityAnswer: String) {
+    fun recoverPassword(username: String, securityAnswer: String, newPassword: String) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
-            authRepository.recoverPassword(username, securityAnswer)
+            authRepository.recoverPassword(username, securityAnswer, newPassword)
                 .onSuccess { message ->
                     _authState.value = AuthState.PasswordRecovered(message)
                 }
