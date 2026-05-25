@@ -1,5 +1,6 @@
 package com.example.dramaapp.di
 
+import com.example.dramaapp.data.remote.api.AuthApi
 import com.example.dramaapp.data.remote.api.BranchApi
 import com.example.dramaapp.data.remote.api.HighlightApi
 import com.example.dramaapp.data.remote.api.InteractionApi
@@ -79,5 +80,11 @@ object NetworkModule {
     @Singleton
     fun provideBranchApi(retrofit: Retrofit): BranchApi {
         return retrofit.create(BranchApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthApi(retrofit: Retrofit): AuthApi {
+        return retrofit.create(AuthApi::class.java)
     }
 }
