@@ -54,7 +54,7 @@ upload:
 
 # MinIO Configuration
 minio:
-  endpoint: http://127.0.0.1:9005
+  endpoint: http://106.55.153.231:9005
   access-key: minioadmin
   secret-key: minioadmin
   bucket: drama-videos
