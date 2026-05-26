@@ -12,4 +12,6 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     List<Video> findBySeriesId(Long seriesId);
 
     List<Video> findByTitleContainingIgnoreCase(String keyword);
+
+    Video findByVideoUrl(String videoUrl);
 }
