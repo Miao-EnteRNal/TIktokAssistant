@@ -1,6 +1,8 @@
 package com.drama.util;
 
+import com.drama.entity.Series;
 import com.drama.entity.Video;
+import com.drama.repository.SeriesRepository;
 import com.drama.repository.VideoRepository;
 import io.minio.ListObjectsArgs;
 import io.minio.MinioClient;
@@ -9,10 +11,15 @@ import io.minio.messages.Item;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * MinIO视频同步工具
  * 自动将MinIO中的视频文件同步到数据库
+ *
+ * 路径结构：videos/{短剧名}/{集数}.mp4
+ * 例如：videos/天下第一纨绔/第1集.mp4
  */
 @Component
 public class MinioVideoSync {
@@ -20,15 +27,19 @@ public class MinioVideoSync {
     private final MinioClient minioClient;
     private final MinioProperties properties;
     private final VideoRepository videoRepository;
+    private final SeriesRepository seriesRepository;
 
-    public MinioVideoSync(MinioClient minioClient, MinioProperties properties, VideoRepository videoRepository) {
+    public MinioVideoSync(MinioClient minioClient, MinioProperties properties,
+                          VideoRepository videoRepository, SeriesRepository seriesRepository) {
         this.minioClient = minioClient;
         this.properties = properties;
         this.videoRepository = videoRepository;
+        this.seriesRepository = seriesRepository;
     }
 
     /**
      * 同步MinIO videos文件夹中的所有视频到数据库
+     * 自动识别短剧文件夹结构并创建Series和Video记录
      */
     public void syncVideosFromMinio() {
         try {
@@ -40,42 +51,117 @@ public class MinioVideoSync {
                     .build()
             );
 
-            int count = 0;
+            int seriesCount = 0;
+            int videoCount = 0;
+            Map<String, Series> seriesMap = new HashMap<>();
+
             for (Result<Item> result : results) {
                 Item item = result.get();
                 String objectName = item.objectName();
 
-                // 跳过文件夹本身
-                if (objectName.equals("videos/") || !objectName.endsWith(".mp4")) {
+                // 跳过文件夹本身，只处理视频文件
+                if (!objectName.endsWith(".mp4") && !objectName.endsWith(".mkv")
+                    && !objectName.endsWith(".avi") && !objectName.endsWith(".mov")) {
                     continue;
                 }
+
+                // 解析路径：videos/{短剧名}/{集数}.mp4
+                String[] parts = objectName.split("/");
+                if (parts.length < 3) {
+                    System.out.println("跳过无效路径: " + objectName);
+                    continue;
+                }
+
+                String seriesTitle = parts[1]; // 短剧名
+                String filename = parts[parts.length - 1]; // 文件名（含集数）
 
                 // 生成完整URL
                 String videoUrl = properties.getPublicUrl() + "/" + properties.getBucket() + "/" + objectName;
 
-                // 从文件名提取标题
-                String filename = objectName.substring(objectName.lastIndexOf("/") + 1);
-                String title = "视频_" + filename.replaceAll("\\.[^.]+$", "");
+                // 查找或创建Series
+                Series series = seriesMap.get(seriesTitle);
+                if (series == null) {
+                    series = seriesRepository.findByTitle(seriesTitle);
+                    if (series == null) {
+                        series = new Series();
+                        series.setTitle(seriesTitle);
+                        series.setStatus("ongoing");
+                        series.setCreatedAt(LocalDateTime.now());
+                        series.setUpdatedAt(LocalDateTime.now());
+                        seriesRepository.save(series);
+                        seriesCount++;
+                        System.out.println("创建短剧: " + seriesTitle);
+                    }
+                    seriesMap.put(seriesTitle, series);
+                }
 
-                // 检查是否已存在
+                // 提取集数编号
+                Integer episodeNumber = extractEpisodeNumber(filename);
+                String videoTitle = seriesTitle + " - 第" + episodeNumber + "集";
+
+                // 检查视频是否已存在
                 if (videoRepository.findByVideoUrl(videoUrl) == null) {
                     Video video = new Video();
-                    video.setTitle(title);
+                    video.setTitle(videoTitle);
                     video.setVideoUrl(videoUrl);
+                    video.setSeriesId(series.getId());
+                    video.setEpisode(episodeNumber);
                     video.setDuration(120); // 默认时长，可后续更新
                     video.setCreatedAt(LocalDateTime.now());
 
                     videoRepository.save(video);
-                    count++;
-                    System.out.println("同步视频: " + title + " -> " + videoUrl);
+                    videoCount++;
+                    System.out.println("同步视频: " + videoTitle + " -> " + videoUrl);
                 }
             }
 
-            System.out.println("同步完成，共添加 " + count + " 个视频");
+            // 更新Series的总集数
+            for (Series series : seriesMap.values()) {
+                int totalEpisodes = videoRepository.findBySeriesId(series.getId()).size();
+                series.setTotalEpisodes(totalEpisodes);
+                series.setUpdatedAt(LocalDateTime.now());
+                seriesRepository.save(series);
+            }
+
+            System.out.println("同步完成：创建 " + seriesCount + " 个短剧，添加 " + videoCount + " 个视频");
 
         } catch (Exception e) {
             System.err.println("同步失败: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * 从文件名提取集数编号
+     * 例如："第1集.mp4" -> 1, "第10集.mp4" -> 10, "EP01.mp4" -> 1
+     */
+    private Integer extractEpisodeNumber(String filename) {
+        try {
+            // 移除扩展名
+            String name = filename.replaceAll("\\.[^.]+$", "");
+
+            // 尝试匹配"第X集"格式
+            if (name.contains("第") && name.contains("集")) {
+                String numStr = name.substring(name.indexOf("第") + 1, name.indexOf("集"));
+                return Integer.parseInt(numStr.trim());
+            }
+
+            // 尝试匹配"EPXX"格式
+            if (name.toUpperCase().startsWith("EP")) {
+                String numStr = name.substring(2);
+                return Integer.parseInt(numStr.trim());
+            }
+
+            // 尝试匹配纯数字
+            String numStr = name.replaceAll("[^0-9]", "");
+            if (!numStr.isEmpty()) {
+                return Integer.parseInt(numStr);
+            }
+
+            return 1; // 默认第1集
+
+        } catch (Exception e) {
+            return 1;
         }
     }
 }
