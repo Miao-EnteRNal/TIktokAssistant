@@ -36,6 +36,7 @@ import coil.request.ImageRequest
 import com.example.dramaapp.ui.navigation.Screen
 import com.example.dramaapp.ui.theme.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavController,
