@@ -3,12 +3,17 @@ package com.drama.controller;
 import com.drama.dto.VideoDto;
 import com.drama.service.MinioService;
 import com.drama.service.VideoService;
+import com.drama.util.MinioUploadUtil;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,10 +28,12 @@ public class VideoController {
 
     private final VideoService videoService;
     private final MinioService minioService;
+    private final MinioUploadUtil minioUploadUtil;
 
-    public VideoController(VideoService videoService, MinioService minioService) {
+    public VideoController(VideoService videoService, MinioService minioService, MinioUploadUtil minioUploadUtil) {
         this.videoService = videoService;
         this.minioService = minioService;
+        this.minioUploadUtil = minioUploadUtil;
     }
 
     /**
@@ -99,6 +106,62 @@ public class VideoController {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
                     .body(Map.of("error", "视频上传失败: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Batch upload videos from a local directory to MinIO
+     *
+     * @param directoryPath local directory path containing videos
+     * @return ResponseEntity with upload results
+     */
+    @PostMapping("/videos/batch-upload")
+    public ResponseEntity<Map<String, Object>> batchUploadVideos(@RequestParam("path") String directoryPath) {
+        try {
+            Map<String, String> results = minioUploadUtil.uploadDirectory(directoryPath);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "批量上传完成");
+            response.put("total", results.size());
+            response.put("results", results);
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("error", e.getMessage());
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+
+    /**
+     * Upload a single local file to MinIO
+     *
+     * @param filePath local file path
+     * @return ResponseEntity with upload result
+     */
+    @PostMapping("/videos/upload-local")
+    public ResponseEntity<Map<String, String>> uploadLocalVideo(@RequestParam("path") String filePath) {
+        try {
+            String url = minioUploadUtil.uploadFile(filePath);
+
+            if (url != null) {
+                Map<String, String> response = new HashMap<>();
+                response.put("success", "true");
+                response.put("url", url);
+                response.put("originalPath", filePath);
+                return ResponseEntity.ok(response);
+            } else {
+                return ResponseEntity.badRequest().body(Map.of("error", "上传失败"));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", e.getMessage()));
         }
     }
 
