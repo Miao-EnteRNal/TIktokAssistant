@@ -11,4 +11,6 @@ public interface VideoService {
     Mono<VideoDto> getVideoById(Long id);
 
     Flux<VideoDto> getVideosBySeriesId(Long seriesId);
+
+    Flux<VideoDto> searchVideos(String keyword);
 }

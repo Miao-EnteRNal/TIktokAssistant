@@ -5,4 +5,5 @@ import com.example.dramaapp.domain.model.Video
 interface VideoRepository {
     suspend fun getVideoList(): Result<List<Video>>
     suspend fun getVideo(id: Long): Result<Video>
+    suspend fun searchVideos(keyword: String): Result<List<Video>>
 }

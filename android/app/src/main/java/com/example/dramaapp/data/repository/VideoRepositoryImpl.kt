@@ -106,4 +106,13 @@ class VideoRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override suspend fun searchVideos(keyword: String): Result<List<Video>> {
+        return try {
+            val searchResults = videoApi.searchVideos(keyword).toVideoList()
+            Result.success(searchResults)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

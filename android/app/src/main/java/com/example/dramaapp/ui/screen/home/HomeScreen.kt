@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -15,7 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.dramaapp.ui.components.VideoCard
@@ -30,41 +34,66 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isSearchMode by viewModel.isSearchMode.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     Scaffold(
         containerColor = AppleBackground,
         topBar = {
             TopAppBar(
                 title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = AppleBlue,
-                            modifier = Modifier.size(36.dp)
+                    if (isSearchMode) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { viewModel.updateSearchQuery(it) },
+                            placeholder = { Text("搜索视频...", color = AppleTextSecondary) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { viewModel.search() }),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = AppleBlue,
+                                unfocusedBorderColor = AppleTextSecondary,
+                                cursorColor = AppleBlue
+                            )
+                        )
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = "Logo",
-                                tint = Color.White,
-                                modifier = Modifier.padding(8.dp)
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = AppleBlue,
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = "Logo",
+                                    tint = Color.White,
+                                    modifier = Modifier.padding(8.dp)
+                                )
+                            }
+                            Text(
+                                text = "剧说",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = AppleTextPrimary
                             )
                         }
-                        Text(
-                            text = "剧说",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = AppleTextPrimary
-                        )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Filled.Search, "Search", tint = AppleTextSecondary)
-                    }
-                    IconButton(onClick = { navigateToProfile(navController) }) {
-                        Icon(Icons.Filled.Person, "Profile", tint = AppleTextSecondary)
+                    if (isSearchMode) {
+                        IconButton(onClick = { viewModel.toggleSearchMode() }) {
+                            Icon(Icons.Filled.Close, "Close Search", tint = AppleTextSecondary)
+                        }
+                    } else {
+                        IconButton(onClick = { viewModel.toggleSearchMode() }) {
+                            Icon(Icons.Filled.Search, "Search", tint = AppleTextSecondary)
+                        }
+                        IconButton(onClick = { navigateToProfile(navController) }) {
+                            Icon(Icons.Filled.Person, "Profile", tint = AppleTextSecondary)
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = AppleCardBackground)
@@ -81,7 +110,12 @@ fun HomeScreen(
                 val videos = state.videos
                 if (videos.isEmpty()) {
                     Box(Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
-                        Text("暂无视频", style = MaterialTheme.typography.bodyLarge, color = AppleTextSecondary)
+                        Text(
+                            if (isSearchMode && searchQuery.isNotEmpty()) "未找到相关视频"
+                            else "暂无视频",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = AppleTextSecondary
+                        )
                     }
                 } else {
                     LazyColumn(

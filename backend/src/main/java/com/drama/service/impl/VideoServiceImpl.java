@@ -42,6 +42,13 @@ public class VideoServiceImpl implements VideoService {
                 .flatMapMany(videos -> Flux.fromIterable(videos).map(this::toDto));
     }
 
+    @Override
+    public Flux<VideoDto> searchVideos(String keyword) {
+        return Mono.fromCallable(() -> videoRepository.findByTitleContainingIgnoreCase(keyword))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(videos -> Flux.fromIterable(videos).map(this::toDto));
+    }
+
     private VideoDto toDto(Video video) {
         return new VideoDto(
                 video.getId(),
