@@ -1,22 +1,16 @@
 package com.drama.controller;
 
 import com.drama.dto.VideoDto;
+import com.drama.service.MinioService;
 import com.drama.service.VideoService;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * REST Controller for Video resources
@@ -28,12 +22,11 @@ import java.util.UUID;
 public class VideoController {
 
     private final VideoService videoService;
+    private final MinioService minioService;
 
-    @Value("${upload.path:uploads}")
-    private String uploadPath;
-
-    public VideoController(VideoService videoService) {
+    public VideoController(VideoService videoService, MinioService minioService) {
         this.videoService = videoService;
+        this.minioService = minioService;
     }
 
     /**
@@ -77,7 +70,7 @@ public class VideoController {
     }
 
     /**
-     * Upload a video file
+     * Upload a video file to MinIO
      *
      * @param file the video file to upload
      * @return ResponseEntity with the video URL
@@ -87,41 +80,25 @@ public class VideoController {
         try {
             // Validate file
             if (file.isEmpty()) {
-                return ResponseEntity.badRequest().body(Map.of("error", "File is empty"));
+                return ResponseEntity.badRequest().body(Map.of("error", "文件为空"));
             }
 
-            // Create uploads/videos directory if it doesn't exist
-            Path videosDir = Paths.get(uploadPath, "videos");
-            if (!Files.exists(videosDir)) {
-                Files.createDirectories(videosDir);
-            }
+            // Upload to MinIO
+            String videoUrl = minioService.uploadVideo(file);
 
-            // Generate unique filename
-            String originalFilename = file.getOriginalFilename();
-            String extension = "";
-            if (originalFilename != null && originalFilename.contains(".")) {
-                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-            }
-            String uniqueFilename = UUID.randomUUID().toString() + extension;
-
-            // Save file
-            Path filePath = videosDir.resolve(uniqueFilename);
-            file.transferTo(filePath.toFile());
-
-            // Return the accessible URL
-            String videoUrl = "/uploads/videos/" + uniqueFilename;
             Map<String, String> response = new HashMap<>();
             response.put("url", videoUrl);
-            response.put("filename", uniqueFilename);
-            response.put("originalFilename", originalFilename);
+            response.put("filename", videoUrl.substring(videoUrl.lastIndexOf("/") + 1));
+            response.put("originalFilename", file.getOriginalFilename());
             response.put("size", String.valueOf(file.getSize()));
+            response.put("message", "视频上传成功");
 
             return ResponseEntity.ok(response);
 
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
-                    .body(Map.of("error", "Failed to upload video: " + e.getMessage()));
+                    .body(Map.of("error", "视频上传失败: " + e.getMessage()));
         }
     }
 

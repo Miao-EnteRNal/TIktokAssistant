@@ -3,6 +3,7 @@ package com.drama.controller;
 import com.drama.dto.AuthResponse;
 import com.drama.entity.User;
 import com.drama.repository.UserRepository;
+import com.drama.service.MinioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,14 +11,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * REST Controller for user profile management
@@ -30,13 +25,12 @@ public class ProfileController {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
-    private final String uploadDir;
+    private final MinioService minioService;
 
-    public ProfileController(UserRepository userRepository) {
+    public ProfileController(UserRepository userRepository, MinioService minioService) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
-        // Use absolute path for upload directory
-        this.uploadDir = Paths.get("uploads/avatars").toAbsolutePath().toString();
+        this.minioService = minioService;
     }
 
     /**
@@ -77,27 +71,10 @@ public class ProfileController {
         }
 
         try {
-            // Create upload directory if not exists
-            Path uploadPath = Paths.get(uploadDir);
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-                System.out.println("Created upload directory: " + uploadPath.toAbsolutePath());
-            }
-
-            // Generate unique filename
-            String originalFilename = file.getOriginalFilename();
-            String extension = originalFilename != null && originalFilename.contains(".")
-                    ? originalFilename.substring(originalFilename.lastIndexOf("."))
-                    : ".jpg";
-            String filename = UUID.randomUUID().toString() + extension;
-
-            // Save file using absolute path
-            Path filePath = uploadPath.resolve(filename);
-            System.out.println("Saving avatar to: " + filePath.toAbsolutePath());
-            file.transferTo(filePath.toAbsolutePath().toFile());
+            // Upload to MinIO
+            String avatarUrl = minioService.uploadAvatar(file);
 
             // Update user avatar URL
-            String avatarUrl = "/uploads/avatars/" + filename;
             user.setAvatar(avatarUrl);
             userRepository.save(user);
 
@@ -109,15 +86,8 @@ public class ProfileController {
             response.put("avatarUrl", avatarUrl);
             return ResponseEntity.ok(response);
 
-        } catch (IOException e) {
-            System.err.println("Error uploading avatar for user " + userId + ": " + e.getMessage());
-            e.printStackTrace();
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", false);
-            response.put("message", "文件上传失败: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         } catch (Exception e) {
-            System.err.println("Unexpected error uploading avatar for user " + userId + ": " + e.getMessage());
+            System.err.println("Error uploading avatar for user " + userId + ": " + e.getMessage());
             e.printStackTrace();
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
