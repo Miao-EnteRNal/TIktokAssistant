@@ -1,5 +1,6 @@
 package com.drama.util;
 
+import com.drama.config.MinioProperties;
 import com.drama.entity.Series;
 import com.drama.entity.Video;
 import com.drama.repository.SeriesRepository;
