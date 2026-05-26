@@ -10,6 +10,7 @@ import com.example.dramaapp.data.remote.api.ProfileApi
 import com.example.dramaapp.data.remote.dto.UpdatePasswordRequest
 import com.example.dramaapp.data.remote.dto.UpdateUsernameRequest
 import com.example.dramaapp.domain.model.User
+import com.example.dramaapp.util.Constants
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,11 +62,22 @@ class ProfileViewModel @Inject constructor(
             val avatarUrl = userPreferences.avatarUrl.first()
 
             if (userId != null && username != null) {
+                // Convert relative URL to full URL
+                val fullAvatarUrl = if (!avatarUrl.isNullOrBlank()) {
+                    if (avatarUrl.startsWith("http")) {
+                        avatarUrl
+                    } else {
+                        Constants.BASE_URL + avatarUrl
+                    }
+                } else {
+                    null
+                }
+
                 _uiState.value = ProfileUiState.Success(
                     User(
                         id = userId,
                         username = username,
-                        avatar = avatarUrl
+                        avatar = fullAvatarUrl
                     )
                 )
             } else {
@@ -249,6 +261,7 @@ class ProfileViewModel @Inject constructor(
                 if (response.success) {
                     val avatarUrl = response.avatarUrl ?: response.avatar
                     if (avatarUrl != null) {
+                        // Save the relative URL, it will be converted to full URL when loading
                         userPreferences.updateAvatar(avatarUrl)
                     }
                     loadUserInfo()
