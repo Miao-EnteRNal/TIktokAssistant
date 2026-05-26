@@ -11,6 +11,9 @@ data class UpdateUsernameRequest(
 
 @Serializable
 data class UpdatePasswordRequest(
-    @SerialName("password")
-    val password: String
+    @SerialName("currentPassword")
+    val currentPassword: String,
+
+    @SerialName("newPassword")
+    val newPassword: String
 )

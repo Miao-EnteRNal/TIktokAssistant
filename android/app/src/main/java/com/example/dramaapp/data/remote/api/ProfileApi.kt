@@ -8,19 +8,30 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PUT
+import retrofit2.http.POST
 import retrofit2.http.Part
+import retrofit2.http.Query
 
 interface ProfileApi {
     @GET("api/profile")
-    suspend fun getProfile(): ProfileResponse
+    suspend fun getProfile(@Query("userId") userId: Long): ProfileResponse
 
     @PUT("api/profile/username")
-    suspend fun updateUsername(@Body request: UpdateUsernameRequest): ProfileResponse
+    suspend fun updateUsername(
+        @Query("userId") userId: Long,
+        @Body request: UpdateUsernameRequest
+    ): ProfileResponse
 
     @PUT("api/profile/password")
-    suspend fun updatePassword(@Body request: UpdatePasswordRequest): ProfileResponse
+    suspend fun updatePassword(
+        @Query("userId") userId: Long,
+        @Body request: UpdatePasswordRequest
+    ): ProfileResponse
 
     @Multipart
-    @PUT("api/profile/avatar")
-    suspend fun uploadAvatar(@Part avatar: MultipartBody.Part): ProfileResponse
+    @POST("api/profile/avatar")
+    suspend fun uploadAvatar(
+        @Query("userId") userId: Long,
+        @Part file: MultipartBody.Part
+    ): ProfileResponse
 }

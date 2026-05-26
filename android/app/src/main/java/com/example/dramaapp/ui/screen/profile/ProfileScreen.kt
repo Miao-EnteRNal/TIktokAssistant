@@ -36,7 +36,6 @@ import coil.request.ImageRequest
 import com.example.dramaapp.ui.navigation.Screen
 import com.example.dramaapp.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavController,
@@ -45,6 +44,7 @@ fun ProfileScreen(
     val uiState by viewModel.uiState.collectAsState()
     val editMode by viewModel.editMode.collectAsState()
     val newUsername by viewModel.newUsername.collectAsState()
+    val currentPassword by viewModel.currentPassword.collectAsState()
     val newPassword by viewModel.newPassword.collectAsState()
     val confirmPassword by viewModel.confirmPassword.collectAsState()
     val context = LocalContext.current
@@ -117,6 +117,7 @@ fun ProfileScreen(
                     // Profile header with avatar
                     ProfileHeader(
                         user = state.user,
+                        isLoading = state.isLoading,
                         onAvatarClick = {
                             // Check permission and launch image picker
                             if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -137,9 +138,12 @@ fun ProfileScreen(
                         username = state.user.username,
                         editMode = editMode,
                         newUsername = newUsername,
+                        currentPassword = currentPassword,
                         newPassword = newPassword,
                         confirmPassword = confirmPassword,
+                        isLoading = state.isLoading,
                         onUsernameChange = { viewModel.setNewUsername(it) },
+                        onCurrentPasswordChange = { viewModel.setCurrentPassword(it) },
                         onPasswordChange = { viewModel.setNewPassword(it) },
                         onConfirmPasswordChange = { viewModel.setConfirmPassword(it) },
                         onEditUsername = { viewModel.enterEditMode(EditMode.Username) },
@@ -193,6 +197,7 @@ fun ProfileScreen(
 @Composable
 private fun ProfileHeader(
     user: com.example.dramaapp.domain.model.User,
+    isLoading: Boolean = false,
     onAvatarClick: () -> Unit
 ) {
     Card(
@@ -209,52 +214,60 @@ private fun ProfileHeader(
                 modifier = Modifier.size(100.dp),
                 contentAlignment = Alignment.Center
             ) {
-                // Avatar image or placeholder
-                if (user.avatar != null) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(user.avatar)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = "头像",
-                        modifier = Modifier
-                            .size(100.dp)
-                            .clip(CircleShape)
-                            .background(AppleDivider),
-                        contentScale = ContentScale.Crop
+                // Loading indicator overlay
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        color = AppleBlue,
+                        modifier = Modifier.size(100.dp)
                     )
                 } else {
-                    // Default avatar placeholder with gradient
-                    Box(
+                    // Avatar image or placeholder
+                    if (user.avatar != null) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(user.avatar)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = "头像",
+                            modifier = Modifier
+                                .size(100.dp)
+                                .clip(CircleShape)
+                                .background(AppleDivider),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        // Default avatar placeholder with gradient
+                        Box(
+                            modifier = Modifier
+                                .size(100.dp)
+                                .clip(CircleShape)
+                                .background(Brush.linearGradient(listOf(AppleBlue, ApplePurple))),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = user.username.firstOrNull()?.uppercase() ?: "?",
+                                fontSize = 40.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+
+                    // Edit avatar button overlay
+                    IconButton(
+                        onClick = onAvatarClick,
                         modifier = Modifier
-                            .size(100.dp)
-                            .clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(AppleBlue, ApplePurple))),
-                        contentAlignment = Alignment.Center
+                            .align(Alignment.BottomEnd)
+                            .size(32.dp)
+                            .background(AppleBlue, CircleShape)
                     ) {
-                        Text(
-                            text = user.username.firstOrNull()?.uppercase() ?: "?",
-                            fontSize = 40.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                        Icon(
+                            Icons.Filled.Edit,
+                            contentDescription = "编辑头像",
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
-                }
-
-                // Edit avatar button overlay
-                IconButton(
-                    onClick = onAvatarClick,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(32.dp)
-                        .background(AppleBlue, CircleShape)
-                ) {
-                    Icon(
-                        Icons.Filled.Edit,
-                        contentDescription = "编辑头像",
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
                 }
             }
 
@@ -286,9 +299,12 @@ private fun UserInfoSection(
     username: String,
     editMode: EditMode,
     newUsername: String,
+    currentPassword: String,
     newPassword: String,
     confirmPassword: String,
+    isLoading: Boolean = false,
     onUsernameChange: (String) -> Unit,
+    onCurrentPasswordChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
     onEditUsername: () -> Unit,
@@ -347,13 +363,23 @@ private fun UserInfoSection(
                     ) {
                         Button(
                             onClick = onSaveUsername,
+                            enabled = !isLoading,
                             colors = ButtonDefaults.buttonColors(containerColor = AppleBlue),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("保存")
+                            if (isLoading) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Text("保存")
+                            }
                         }
                         OutlinedButton(
                             onClick = onCancelEdit,
+                            enabled = !isLoading,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text("取消")
@@ -368,6 +394,31 @@ private fun UserInfoSection(
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                    // Current password field
+                    OutlinedTextField(
+                        value = currentPassword,
+                        onValueChange = onCurrentPasswordChange,
+                        label = { Text("当前密码") },
+                        singleLine = true,
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                                    "显示密码",
+                                    tint = AppleTextSecondary
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AppleBlue,
+                            unfocusedBorderColor = AppleDivider
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    // New password field
                     OutlinedTextField(
                         value = newPassword,
                         onValueChange = onPasswordChange,
@@ -391,6 +442,7 @@ private fun UserInfoSection(
                         )
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                    // Confirm password field
                     OutlinedTextField(
                         value = confirmPassword,
                         onValueChange = onConfirmPasswordChange,
@@ -411,13 +463,23 @@ private fun UserInfoSection(
                     ) {
                         Button(
                             onClick = onSavePassword,
+                            enabled = !isLoading,
                             colors = ButtonDefaults.buttonColors(containerColor = AppleBlue),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("保存")
+                            if (isLoading) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Text("保存")
+                            }
                         }
                         OutlinedButton(
                             onClick = onCancelEdit,
+                            enabled = !isLoading,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text("取消")

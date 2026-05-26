@@ -11,6 +11,21 @@ data class ProfileResponse(
     @SerialName("message")
     val message: String? = null,
 
-    @SerialName("user")
-    val user: UserDto? = null
+    @SerialName("id")
+    val id: Long? = null,
+
+    @SerialName("username")
+    val username: String? = null,
+
+    @SerialName("avatar")
+    val avatar: String? = null,
+
+    @SerialName("avatarUrl")
+    val avatarUrl: String? = null,
+
+    @SerialName("createdAt")
+    val createdAt: String? = null,
+
+    @SerialName("updatedAt")
+    val updatedAt: String? = null
 )
