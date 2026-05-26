@@ -39,6 +39,16 @@ fun LoginScreen(
     var passwordVisible by remember { mutableStateOf(false) }
 
     val authState by viewModel.authState.collectAsState()
+    val savedCredentials by viewModel.savedCredentials.collectAsState()
+
+    // Load saved credentials on first composition
+    LaunchedEffect(savedCredentials) {
+        savedCredentials?.let { creds ->
+            username = creds.username
+            password = creds.password
+            rememberPassword = true
+        }
+    }
 
     LaunchedEffect(authState) {
         when (authState) {
@@ -187,7 +197,7 @@ fun LoginScreen(
             // Login button
             Button(
                 onClick = {
-                    viewModel.login(username, password)
+                    viewModel.login(username, password, rememberPassword)
                 },
                 modifier = Modifier
                     .fillMaxWidth()

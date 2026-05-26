@@ -25,6 +25,8 @@ class UserPreferences @Inject constructor(
         val USER_ID = longPreferencesKey("user_id")
         val USERNAME = stringPreferencesKey("username")
         val AVATAR_URL = stringPreferencesKey("avatar_url")
+        val PASSWORD = stringPreferencesKey("password")
+        val REMEMBER_PASSWORD = stringPreferencesKey("remember_password")
     }
 
     val userId: Flow<Long?> = context.userDataStore.data
@@ -63,6 +65,30 @@ class UserPreferences @Inject constructor(
             preferences[PreferencesKeys.AVATAR_URL]
         }
 
+    val password: Flow<String?> = context.userDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(androidx.datastore.preferences.core.emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[PreferencesKeys.PASSWORD]
+        }
+
+    val rememberPassword: Flow<Boolean> = context.userDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(androidx.datastore.preferences.core.emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[PreferencesKeys.REMEMBER_PASSWORD]?.toBoolean() ?: false
+        }
+
     suspend fun saveUser(userId: Long, username: String, avatarUrl: String? = null) {
         context.userDataStore.edit { preferences ->
             preferences[PreferencesKeys.USER_ID] = userId
@@ -90,6 +116,26 @@ class UserPreferences @Inject constructor(
             preferences.remove(PreferencesKeys.USER_ID)
             preferences.remove(PreferencesKeys.USERNAME)
             preferences.remove(PreferencesKeys.AVATAR_URL)
+        }
+    }
+
+    suspend fun saveRememberPassword(username: String, password: String, remember: Boolean) {
+        context.userDataStore.edit { preferences ->
+            if (remember) {
+                preferences[PreferencesKeys.USERNAME] = username
+                preferences[PreferencesKeys.PASSWORD] = password
+                preferences[PreferencesKeys.REMEMBER_PASSWORD] = remember.toString()
+            } else {
+                preferences.remove(PreferencesKeys.PASSWORD)
+                preferences.remove(PreferencesKeys.REMEMBER_PASSWORD)
+            }
+        }
+    }
+
+    suspend fun clearPassword() {
+        context.userDataStore.edit { preferences ->
+            preferences.remove(PreferencesKeys.PASSWORD)
+            preferences.remove(PreferencesKeys.REMEMBER_PASSWORD)
         }
     }
 }

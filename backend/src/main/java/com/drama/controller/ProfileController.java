@@ -30,10 +30,13 @@ public class ProfileController {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final String uploadDir;
 
     public ProfileController(UserRepository userRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
+        // Use absolute path for upload directory
+        this.uploadDir = Paths.get("uploads/avatars").toAbsolutePath().toString();
     }
 
     /**
@@ -75,10 +78,10 @@ public class ProfileController {
 
         try {
             // Create upload directory if not exists
-            String uploadDir = "uploads/avatars";
             Path uploadPath = Paths.get(uploadDir);
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
+                System.out.println("Created upload directory: " + uploadPath.toAbsolutePath());
             }
 
             // Generate unique filename
@@ -88,14 +91,17 @@ public class ProfileController {
                     : ".jpg";
             String filename = UUID.randomUUID().toString() + extension;
 
-            // Save file
+            // Save file using absolute path
             Path filePath = uploadPath.resolve(filename);
-            file.transferTo(filePath.toFile());
+            System.out.println("Saving avatar to: " + filePath.toAbsolutePath());
+            file.transferTo(filePath.toAbsolutePath().toFile());
 
             // Update user avatar URL
             String avatarUrl = "/uploads/avatars/" + filename;
             user.setAvatar(avatarUrl);
             userRepository.save(user);
+
+            System.out.println("Avatar uploaded successfully for user " + userId + ": " + avatarUrl);
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
@@ -104,6 +110,15 @@ public class ProfileController {
             return ResponseEntity.ok(response);
 
         } catch (IOException e) {
+            System.err.println("Error uploading avatar for user " + userId + ": " + e.getMessage());
+            e.printStackTrace();
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "文件上传失败: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        } catch (Exception e) {
+            System.err.println("Unexpected error uploading avatar for user " + userId + ": " + e.getMessage());
+            e.printStackTrace();
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
             response.put("message", "文件上传失败: " + e.getMessage());

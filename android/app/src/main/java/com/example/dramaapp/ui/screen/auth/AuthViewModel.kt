@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -24,8 +25,12 @@ class AuthViewModel @Inject constructor(
     private val _currentUser = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
+    private val _savedCredentials = MutableStateFlow<SavedCredentials?>(null)
+    val savedCredentials: StateFlow<SavedCredentials?> = _savedCredentials.asStateFlow()
+
     init {
         checkLoggedInUser()
+        loadSavedCredentials()
     }
 
     private fun checkLoggedInUser() {
@@ -40,11 +45,37 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun login(username: String, password: String) {
+    private fun loadSavedCredentials() {
+        viewModelScope.launch {
+            val username = userPreferences.username
+            val password = userPreferences.password
+            val rememberPassword = userPreferences.rememberPassword
+
+            kotlinx.coroutines.flow.combine(username, password, rememberPassword) { user, pass, remember ->
+                if (remember && user != null && pass != null) {
+                    SavedCredentials(user, pass)
+                } else {
+                    null
+                }
+            }.collect { credentials ->
+                _savedCredentials.value = credentials
+            }
+        }
+    }
+
+    fun saveRememberPassword(username: String, password: String, remember: Boolean) {
+        viewModelScope.launch {
+            userPreferences.saveRememberPassword(username, password, remember)
+        }
+    }
+
+    fun login(username: String, password: String, rememberPassword: Boolean = false) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             authRepository.login(username, password)
                 .onSuccess { user ->
+                    // Save or clear password based on remember password checkbox
+                    saveRememberPassword(username, password, rememberPassword)
                     _currentUser.value = user
                     _authState.value = AuthState.Success(user)
                 }
@@ -96,6 +127,12 @@ class AuthViewModel @Inject constructor(
 
     fun logout() {
         viewModelScope.launch {
+            // Check if remember password is enabled and clear password if not
+            val remember = userPreferences.rememberPassword.first()
+            if (!remember) {
+                userPreferences.clearPassword()
+            }
+            // Always clear user session data
             authRepository.logout()
             _currentUser.value = null
             _authState.value = AuthState.Idle
@@ -115,3 +152,8 @@ sealed class AuthState {
     data class SecurityQuestionLoaded(val username: String, val question: String) : AuthState()
     data class PasswordRecovered(val message: String) : AuthState()
 }
+
+data class SavedCredentials(
+    val username: String,
+    val password: String
+)
