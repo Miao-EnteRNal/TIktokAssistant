@@ -1,5 +1,6 @@
 package com.drama.service;
 
+import com.drama.config.MinioProperties;  // 使用我们自己的配置类
 import io.minio.*;
 import io.minio.http.Method;
 import org.slf4j.Logger;
