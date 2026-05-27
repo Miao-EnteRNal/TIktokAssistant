@@ -7,6 +7,7 @@ import com.example.dramaapp.data.remote.api.DanmakuApi
 import com.example.dramaapp.data.remote.api.HighlightApi
 import com.example.dramaapp.data.remote.api.InteractionApi
 import com.example.dramaapp.data.remote.api.ProfileApi
+import com.example.dramaapp.data.remote.api.SeriesApi
 import com.example.dramaapp.data.remote.api.VideoApi
 import com.example.dramaapp.util.Constants
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -107,5 +108,11 @@ object NetworkModule {
     @Singleton
     fun provideProfileApi(retrofit: Retrofit): ProfileApi {
         return retrofit.create(ProfileApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSeriesApi(retrofit: Retrofit): SeriesApi {
+        return retrofit.create(SeriesApi::class.java)
     }
 }
