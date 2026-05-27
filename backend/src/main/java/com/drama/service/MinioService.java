@@ -102,6 +102,35 @@ public class MinioService {
     }
 
     /**
+     * Upload a file to MinIO from InputStream
+     *
+     * @param inputStream the input stream to upload
+     * @param size the size of the file in bytes
+     * @param contentType the content type (e.g., "image/jpeg")
+     * @param objectName the object name/path in MinIO
+     * @return the public URL of the uploaded file
+     */
+    public String uploadFile(InputStream inputStream, long size, String contentType, String objectName) {
+        try {
+            minioClient.putObject(PutObjectArgs.builder()
+                    .bucket(properties.getBucket())
+                    .object(objectName)
+                    .stream(inputStream, size, -1)
+                    .contentType(contentType)
+                    .build());
+
+            logger.info("Uploaded file to MinIO: {}", objectName);
+
+            // Return public URL
+            return properties.getPublicUrl() + "/" + properties.getBucket() + "/" + objectName;
+
+        } catch (Exception e) {
+            logger.error("Failed to upload file to MinIO: {}", e.getMessage());
+            throw new RuntimeException("Failed to upload file: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * Upload a video file to MinIO
      *
      * @param file the video file
