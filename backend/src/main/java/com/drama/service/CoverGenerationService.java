@@ -6,6 +6,9 @@ import com.drama.repository.SeriesRepository;
 import com.drama.repository.VideoRepository;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
 import org.bytedeco.javacv.Java2DFrameConverter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -18,6 +21,11 @@ import java.util.List;
 
 @Service
 public class CoverGenerationService {
+
+    private static final Logger logger = LoggerFactory.getLogger(CoverGenerationService.class);
+
+    @Value("${cover.extraction.target-second:5}")
+    private int targetExtractionSecond;
 
     @Autowired
     private SeriesRepository seriesRepository;
@@ -44,7 +52,7 @@ public class CoverGenerationService {
                     generated++;
                 }
             } catch (Exception e) {
-                System.err.println("生成封面失败 for series " + series.getId() + ": " + e.getMessage());
+                logger.error("生成封面失败 for series {}: {}", series.getId(), e.getMessage(), e);
             }
         }
 
@@ -90,13 +98,12 @@ public class CoverGenerationService {
             grabber = new FFmpegFrameGrabber(videoUrl);
             grabber.start();
 
-            // 跳转到第5秒
-            int targetSecond = 5;
+            // 跳转到目标秒数
             double frameRate = grabber.getFrameRate();
-            int targetFrame = (int) (targetSecond * frameRate);
+            int targetFrame = (int) (targetExtractionSecond * frameRate);
 
-            if (targetFrame > grabber.getLengthInFrames()) {
-                targetFrame = 1; // 如果视频短于5秒,取第一帧
+            if (targetFrame >= grabber.getLengthInFrames()) {
+                targetFrame = 0; // 如果视频短于目标时间,取第一帧(索引为0)
             }
 
             grabber.setFrameNumber(targetFrame);
@@ -112,14 +119,15 @@ public class CoverGenerationService {
             // 缩放到标准封面尺寸 (480x720)
             BufferedImage scaledFrame = scaleImage(frame, 480, 720);
 
-            // 转换为输入流
+            // 转换为输入流并上传
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             ImageIO.write(scaledFrame, "jpg", baos);
-            InputStream inputStream = new ByteArrayInputStream(baos.toByteArray());
 
-            // 上传到MinIO
+            // 使用try-with-resources确保InputStream被关闭
             String coverPath = "covers/series_" + seriesId + ".jpg";
-            return minioService.uploadFile(inputStream, baos.size(), "image/jpeg", coverPath);
+            try (InputStream inputStream = new ByteArrayInputStream(baos.toByteArray())) {
+                return minioService.uploadFile(inputStream, baos.size(), "image/jpeg", coverPath);
+            }
 
         } finally {
             if (converter != null) {

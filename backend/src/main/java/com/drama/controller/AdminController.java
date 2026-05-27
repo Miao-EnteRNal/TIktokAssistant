@@ -2,6 +2,7 @@ package com.drama.controller;
 
 import com.drama.repository.VideoRepository;
 import com.drama.service.CoverGenerationService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,6 +12,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
+
+    @Value("${admin.api.key:dev-admin-key}")
+    private String adminApiKey;
 
     private final VideoRepository videoRepository;
     private final CoverGenerationService coverGenerationService;
@@ -43,7 +47,17 @@ public class AdminController {
      * 管理员接口: 自动生成所有缺失的封面
      */
     @PostMapping("/generate-covers")
-    public ResponseEntity<Map<String, Object>> generateCovers() {
+    public ResponseEntity<Map<String, Object>> generateCovers(
+            @RequestHeader(value = "X-Admin-Key", required = false) String adminKey) {
+
+        // 简单的API密钥验证 (生产环境应使用更安全的认证方式)
+        if (adminKey == null || !adminKey.equals(adminApiKey)) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Unauthorized: Invalid or missing admin key");
+            return ResponseEntity.status(401).body(response);
+        }
+
         try {
             int generated = coverGenerationService.generateMissingCovers();
 
