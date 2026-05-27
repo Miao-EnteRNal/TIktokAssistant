@@ -5,5 +5,5 @@ object Constants {
     const val BASE_URL = "http://192.168.0.42:8080"
 
     // MinIO 对象存储地址（云服务器）
-    const val MINIO_URL = "http://106.55.153.231:9005"
+    const val MINIO_URL = "http://114.55.66.20:9000"
 }
