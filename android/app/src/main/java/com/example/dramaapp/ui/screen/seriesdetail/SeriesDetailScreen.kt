@@ -143,11 +143,14 @@ private fun EpisodeButton(
     episode: Int,
     onClick: () -> Unit
 ) {
-    Button(
+    OutlinedButton(
         onClick = onClick,
         modifier = Modifier.size(64.dp),
         shape = RoundedCornerShape(8.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = AppleBlue)
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = AppleTextPrimary
+        ),
+        border = androidx.compose.foundation.BorderStroke(1.dp, AppleTextSecondary.copy(alpha = 0.3f))
     ) {
         Text(text = "${episode}", fontSize = 18.sp)
     }
