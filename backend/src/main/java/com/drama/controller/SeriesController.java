@@ -6,6 +6,7 @@ import com.drama.entity.Video;
 import com.drama.repository.SeriesRepository;
 import com.drama.repository.VideoRepository;
 import com.drama.service.MinioService;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -84,15 +85,42 @@ public class SeriesController {
     /**
      * 上传/更换短剧封面
      */
-    @PostMapping("/{id}/cover")
+    @PostMapping(value = "/{id}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> uploadCover(
             @PathVariable Long id,
             @RequestParam("file") MultipartFile file) {
+
+        // 验证文件不能为空
+        if (file.isEmpty()) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "文件不能为空");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        // 验证文件类型必须为图片
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "只能上传图片文件");
+            return ResponseEntity.badRequest().body(response);
+        }
 
         try {
             // 验证短剧是否存在
             Series series = seriesRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("短剧不存在"));
+
+            // 删除旧封面（如果存在）
+            if (series.getCoverUrl() != null && !series.getCoverUrl().isEmpty()) {
+                try {
+                    minioService.deleteFile(series.getCoverUrl());
+                } catch (Exception e) {
+                    // 记录警告但不影响上传
+                    System.err.println("Warning: Failed to delete old cover: " + e.getMessage());
+                }
+            }
 
             // 上传封面到MinIO
             String coverUrl = minioService.uploadFile(file, "covers/series_" + id);
