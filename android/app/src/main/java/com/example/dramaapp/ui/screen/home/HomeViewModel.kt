@@ -2,9 +2,8 @@ package com.example.dramaapp.ui.screen.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.dramaapp.domain.model.Video
-import com.example.dramaapp.domain.usecase.GetVideoListUseCase
-import com.example.dramaapp.domain.usecase.SearchVideosUseCase
+import com.example.dramaapp.data.remote.dto.SeriesDto
+import com.example.dramaapp.domain.usecase.GetSeriesListUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +13,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getVideoListUseCase: GetVideoListUseCase,
-    private val searchVideosUseCase: SearchVideosUseCase
+    private val getSeriesListUseCase: GetSeriesListUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
@@ -27,25 +25,19 @@ class HomeViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-    sealed class UiState {
-        object Loading : UiState()
-        data class Success(val videos: List<Video>) : UiState()
-        data class Error(val message: String) : UiState()
-    }
-
     init {
-        loadVideos()
+        loadSeries()
     }
 
-    fun loadVideos() {
+    private fun loadSeries() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            getVideoListUseCase()
-                .onSuccess { videos ->
-                    _uiState.value = UiState.Success(videos)
+            getSeriesListUseCase()
+                .onSuccess { series ->
+                    _uiState.value = UiState.Success(series)
                 }
                 .onFailure { error ->
-                    _uiState.value = UiState.Error(error.message ?: "Unknown error")
+                    _uiState.value = UiState.Error(error.message ?: "加载失败")
                 }
         }
     }
@@ -53,9 +45,8 @@ class HomeViewModel @Inject constructor(
     fun toggleSearchMode() {
         _isSearchMode.value = !_isSearchMode.value
         if (!_isSearchMode.value) {
-            // Exit search mode - reload all videos
             _searchQuery.value = ""
-            loadVideos()
+            loadSeries()
         }
     }
 
@@ -64,25 +55,17 @@ class HomeViewModel @Inject constructor(
     }
 
     fun search() {
-        val query = _searchQuery.value.trim()
-        if (query.isEmpty()) {
-            loadVideos()
-            return
-        }
-
-        viewModelScope.launch {
-            _uiState.value = UiState.Loading
-            searchVideosUseCase(query)
-                .onSuccess { videos ->
-                    _uiState.value = UiState.Success(videos)
-                }
-                .onFailure { error ->
-                    _uiState.value = UiState.Error(error.message ?: "Search failed")
-                }
-        }
+        // 搜索功能暂时保留为空实现，当前版本加载所有短剧
+        loadSeries()
     }
 
     fun retry() {
-        loadVideos()
+        loadSeries()
+    }
+
+    sealed class UiState {
+        data object Loading : UiState()
+        data class Success(val series: List<SeriesDto>) : UiState()
+        data class Error(val message: String) : UiState()
     }
 }

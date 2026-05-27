@@ -1,8 +1,9 @@
 package com.example.dramaapp.ui.screen.home
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
@@ -22,8 +23,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.example.dramaapp.ui.components.VideoCard
-import com.example.dramaapp.ui.navigation.navigateToFullPlayer
+import com.example.dramaapp.ui.components.SeriesCard
+import com.example.dramaapp.ui.navigation.navigateToSeriesDetail
 import com.example.dramaapp.ui.navigation.navigateToProfile
 import com.example.dramaapp.ui.theme.*
 
@@ -46,7 +47,7 @@ fun HomeScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { viewModel.updateSearchQuery(it) },
-                            placeholder = { Text("搜索视频...", color = AppleTextSecondary) },
+                            placeholder = { Text("搜索短剧...", color = AppleTextSecondary) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -107,24 +108,29 @@ fun HomeScreen(
                 }
             }
             is HomeViewModel.UiState.Success -> {
-                val videos = state.videos
-                if (videos.isEmpty()) {
+                val series = state.series
+                if (series.isEmpty()) {
                     Box(Modifier.fillMaxSize().padding(paddingValues), contentAlignment = Alignment.Center) {
                         Text(
-                            if (isSearchMode && searchQuery.isNotEmpty()) "未找到相关视频"
-                            else "暂无视频",
+                            if (isSearchMode && searchQuery.isNotEmpty()) "未找到相关短剧"
+                            else "暂无短剧",
                             style = MaterialTheme.typography.bodyLarge,
                             color = AppleTextSecondary
                         )
                     }
                 } else {
-                    LazyColumn(
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
                         Modifier.fillMaxSize().padding(paddingValues),
                         contentPadding = PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(videos, key = { it.id }) { video ->
-                            VideoCard(video = video, onClick = { navigateToFullPlayer(navController, video.id) })
+                        items(series, key = { it.id }) { seriesItem ->
+                            SeriesCard(
+                                series = seriesItem,
+                                onClick = { navigateToSeriesDetail(navController, seriesItem.id) }
+                            )
                         }
                     }
                 }
