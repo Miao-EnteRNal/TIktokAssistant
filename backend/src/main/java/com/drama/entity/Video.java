@@ -20,7 +20,7 @@ public class Video {
 
     private String videoUrl;
 
-    private Integer duration;
+    private Long duration;
 
     private String status;
 
@@ -71,11 +71,11 @@ public class Video {
         this.videoUrl = videoUrl;
     }
 
-    public Integer getDuration() {
+    public Long getDuration() {
         return duration;
     }
 
-    public void setDuration(Integer duration) {
+    public void setDuration(Long duration) {
         this.duration = duration;
     }
 

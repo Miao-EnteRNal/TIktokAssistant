@@ -56,8 +56,8 @@ public class VideoServiceImpl implements VideoService {
                 video.getEpisode(),
                 video.getTitle(),
                 video.getVideoUrl(),
-                video.getDuration(),
-                video.getStatus(),
+                video.getDuration() != null ? video.getDuration() : 0L,
+                video.getStatus() != null ? video.getStatus() : "unknown",
                 video.getCreatedAt()
         );
     }

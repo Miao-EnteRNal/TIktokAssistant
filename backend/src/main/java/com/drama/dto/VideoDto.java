@@ -9,7 +9,7 @@ public class VideoDto {
     private Integer episode;
     private String title;
     private String videoUrl;
-    private Integer duration;
+    private Long duration;
     private String status;
     private LocalDateTime createdAt;
 
@@ -17,7 +17,7 @@ public class VideoDto {
     }
 
     public VideoDto(Long id, Long seriesId, Integer episode, String title,
-                    String videoUrl, Integer duration, String status, LocalDateTime createdAt) {
+                    String videoUrl, Long duration, String status, LocalDateTime createdAt) {
         this.id = id;
         this.seriesId = seriesId;
         this.episode = episode;
@@ -68,11 +68,11 @@ public class VideoDto {
         this.videoUrl = videoUrl;
     }
 
-    public Integer getDuration() {
+    public Long getDuration() {
         return duration;
     }
 
-    public void setDuration(Integer duration) {
+    public void setDuration(Long duration) {
         this.duration = duration;
     }
 
