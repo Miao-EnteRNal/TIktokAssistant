@@ -15,6 +15,8 @@ import com.example.dramaapp.ui.screen.auth.LoginScreen
 import com.example.dramaapp.ui.screen.auth.RegisterScreen
 import com.example.dramaapp.ui.screen.auth.RecoverScreen
 import com.example.dramaapp.ui.screen.profile.ProfileScreen
+import com.example.dramaapp.ui.screen.seriesdetail.SeriesDetailScreen
+import com.example.dramaapp.ui.screen.videodetail.VideoDetailScreen
 
 @Composable
 fun DramaNavGraph(
@@ -60,6 +62,26 @@ fun DramaNavGraph(
                 videoTitle = "视频播放",
                 onBack = { navController.popBackStack() }
             )
+        }
+
+        composable(
+            route = Screen.SeriesDetail.route,
+            arguments = listOf(navArgument("seriesId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val seriesId = backStackEntry.arguments?.getLong("seriesId") ?: return@composable
+            SeriesDetailScreen(navController = navController, seriesId = seriesId)
+        }
+
+        composable(
+            route = Screen.VideoDetail.route,
+            arguments = listOf(
+                navArgument("videoId") { type = NavType.LongType },
+                navArgument("seriesId") { type = NavType.LongType }
+            )
+        ) { backStackEntry ->
+            val videoId = backStackEntry.arguments?.getLong("videoId") ?: return@composable
+            val seriesId = backStackEntry.arguments?.getLong("seriesId") ?: return@composable
+            VideoDetailScreen(navController = navController, videoId = videoId, seriesId = seriesId)
         }
 
         composable(Screen.Profile.route) {
