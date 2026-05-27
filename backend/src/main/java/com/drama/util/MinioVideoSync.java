@@ -107,7 +107,7 @@ public class MinioVideoSync {
                     video.setVideoUrl(videoUrl);
                     video.setSeriesId(series.getId());
                     video.setEpisode(episodeNumber);
-                    video.setDuration(120); // 默认时长，可后续更新
+                    video.setDuration(120L); // 默认时长，可后续更新
                     video.setStatus("active"); // 设置默认状态
                     video.setCreatedAt(LocalDateTime.now());
 
