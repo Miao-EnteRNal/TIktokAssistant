@@ -67,8 +67,10 @@ public class SeriesController {
         dto.setEpisode(video.getEpisode());
         dto.setTitle(video.getTitle());
         dto.setVideoUrl(video.getVideoUrl());
-        dto.setDuration(video.getDuration());
-        dto.setStatus(video.getStatus());
+        // Handle null duration safely - default to 0 if null
+        dto.setDuration(video.getDuration() != null ? video.getDuration() : 0);
+        // Handle null status safely - default to "unknown" if null
+        dto.setStatus(video.getStatus() != null ? video.getStatus() : "unknown");
         dto.setCreatedAt(video.getCreatedAt());
         return dto;
     }
