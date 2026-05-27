@@ -2,6 +2,7 @@ package com.drama.controller;
 
 import com.drama.repository.VideoRepository;
 import com.drama.service.CoverGenerationService;
+import com.drama.util.MinioVideoSync;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,10 +19,44 @@ public class AdminController {
 
     private final VideoRepository videoRepository;
     private final CoverGenerationService coverGenerationService;
+    private final MinioVideoSync minioVideoSync;
 
-    public AdminController(VideoRepository videoRepository, CoverGenerationService coverGenerationService) {
+    public AdminController(VideoRepository videoRepository,
+                          CoverGenerationService coverGenerationService,
+                          MinioVideoSync minioVideoSync) {
         this.videoRepository = videoRepository;
         this.coverGenerationService = coverGenerationService;
+        this.minioVideoSync = minioVideoSync;
+    }
+
+    /**
+     * 修复视频URL编码问题（中文路径）
+     */
+    @PostMapping("/fix-video-urls")
+    public ResponseEntity<Map<String, Object>> fixVideoUrls(
+            @RequestHeader(value = "X-Admin-Key", required = false) String adminKey) {
+
+        // 简单的API密钥验证
+        if (adminKey == null || !adminKey.equals(adminApiKey)) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Unauthorized: Invalid or missing admin key");
+            return ResponseEntity.status(401).body(response);
+        }
+
+        try {
+            minioVideoSync.fixVideoUrls();
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "视频URL已修复");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "修复失败: " + e.getMessage());
+            return ResponseEntity.status(500).body(response);
+        }
     }
 
     /**

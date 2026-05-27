@@ -11,6 +11,8 @@ import io.minio.Result;
 import io.minio.messages.Item;
 import org.springframework.stereotype.Component;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -76,8 +78,13 @@ public class MinioVideoSync {
                 String seriesTitle = parts[1]; // 短剧名
                 String filename = parts[parts.length - 1]; // 文件名（含集数）
 
-                // 生成完整URL
-                String videoUrl = properties.getPublicUrl() + "/" + properties.getBucket() + "/" + objectName;
+                // 生成完整URL，对路径的每个部分分别编码以支持中文
+                StringBuilder encodedPath = new StringBuilder();
+                for (int i = 0; i < parts.length; i++) {
+                    if (i > 0) encodedPath.append("/");
+                    encodedPath.append(URLEncoder.encode(parts[i], StandardCharsets.UTF_8.toString()));
+                }
+                String videoUrl = properties.getPublicUrl() + "/" + properties.getBucket() + "/" + encodedPath.toString();
 
                 // 查找或创建Series
                 Series series = seriesMap.get(seriesTitle);
@@ -129,6 +136,43 @@ public class MinioVideoSync {
 
         } catch (Exception e) {
             System.err.println("同步失败: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * 修复数据库中已有的视频URL，对中文路径进行URL编码
+     */
+    public void fixVideoUrls() {
+        try {
+            var videos = videoRepository.findAll();
+            int fixedCount = 0;
+
+            for (Video video : videos) {
+                String oldUrl = video.getVideoUrl();
+                if (oldUrl == null || !oldUrl.contains("%")) {
+                    // URL未编码，需要修复
+                    String objectPath = oldUrl.replace(properties.getPublicUrl() + "/" + properties.getBucket() + "/", "");
+                    String[] parts = objectPath.split("/");
+
+                    StringBuilder encodedPath = new StringBuilder();
+                    for (int i = 0; i < parts.length; i++) {
+                        if (i > 0) encodedPath.append("/");
+                        encodedPath.append(URLEncoder.encode(parts[i], StandardCharsets.UTF_8.toString()));
+                    }
+
+                    String newUrl = properties.getPublicUrl() + "/" + properties.getBucket() + "/" + encodedPath.toString();
+                    video.setVideoUrl(newUrl);
+                    videoRepository.save(video);
+                    fixedCount++;
+                    System.out.println("修复URL: " + oldUrl + " -> " + newUrl);
+                }
+            }
+
+            System.out.println("修复完成：共修复 " + fixedCount + " 个视频URL");
+
+        } catch (Exception e) {
+            System.err.println("修复URL失败: " + e.getMessage());
             e.printStackTrace();
         }
     }
