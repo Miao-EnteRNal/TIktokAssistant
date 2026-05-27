@@ -21,7 +21,7 @@ import coil.compose.AsyncImage
 import com.example.dramaapp.ui.navigation.navigateToVideoDetail
 import com.example.dramaapp.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SeriesDetailScreen(
     navController: NavController,

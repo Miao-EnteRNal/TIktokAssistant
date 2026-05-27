@@ -30,7 +30,7 @@ class SeriesDetailViewModel @Inject constructor(
             _uiState.value = UiState.Loading
 
             // 并行加载短剧信息和集数列表
-            kotlinx.coroutines.async {
+            launch {
                 seriesRepository.getSeriesById(seriesId)
                     .onSuccess { series ->
                         _series.value = series

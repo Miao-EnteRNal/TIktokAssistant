@@ -1,6 +1,5 @@
 package com.example.dramaapp.ui.screen.videodetail
 
-import android.view.ViewGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,10 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.PlayerView
 import androidx.navigation.NavController
 import com.example.dramaapp.ui.navigation.navigateToFullPlayer
 import com.example.dramaapp.ui.theme.*
@@ -33,24 +29,11 @@ fun VideoDetailScreen(
     val video by viewModel.video.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
 
-    var exoPlayer by remember { mutableStateOf<ExoPlayer?>(null) }
-
     LaunchedEffect(videoId) {
         viewModel.loadVideo(videoId)
     }
 
-    LaunchedEffect(video?.videoUrl) {
-        video?.videoUrl?.let { url ->
-            // 初始化ExoPlayer
-            // Note: 实际项目中应该通过DI提供ExoPlayer实例
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            exoPlayer?.release()
-        }
-    }
+    // Note: 实际项目中应该通过DI提供ExoPlayer实例
 
     Scaffold(
         containerColor = AppleBackground,
