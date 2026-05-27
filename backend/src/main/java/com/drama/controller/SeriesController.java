@@ -5,10 +5,14 @@ import com.drama.entity.Series;
 import com.drama.entity.Video;
 import com.drama.repository.SeriesRepository;
 import com.drama.repository.VideoRepository;
+import com.drama.service.MinioService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -17,10 +21,12 @@ public class SeriesController {
 
     private final SeriesRepository seriesRepository;
     private final VideoRepository videoRepository;
+    private final MinioService minioService;
 
-    public SeriesController(SeriesRepository seriesRepository, VideoRepository videoRepository) {
+    public SeriesController(SeriesRepository seriesRepository, VideoRepository videoRepository, MinioService minioService) {
         this.seriesRepository = seriesRepository;
         this.videoRepository = videoRepository;
+        this.minioService = minioService;
     }
 
     /**
@@ -73,5 +79,39 @@ public class SeriesController {
         dto.setStatus(video.getStatus() != null ? video.getStatus() : "unknown");
         dto.setCreatedAt(video.getCreatedAt());
         return dto;
+    }
+
+    /**
+     * 上传/更换短剧封面
+     */
+    @PostMapping("/{id}/cover")
+    public ResponseEntity<Map<String, Object>> uploadCover(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+
+        try {
+            // 验证短剧是否存在
+            Series series = seriesRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("短剧不存在"));
+
+            // 上传封面到MinIO
+            String coverUrl = minioService.uploadFile(file, "covers/series_" + id);
+
+            // 更新数据库
+            series.setCoverUrl(coverUrl);
+            seriesRepository.save(series);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "封面上传成功");
+            response.put("coverUrl", coverUrl);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "封面上传失败: " + e.getMessage());
+            return ResponseEntity.status(500).body(response);
+        }
     }
 }
