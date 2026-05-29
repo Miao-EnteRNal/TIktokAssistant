@@ -25,6 +25,9 @@ class HomeViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     init {
         loadSeries()
     }
@@ -39,6 +42,20 @@ class HomeViewModel @Inject constructor(
                 .onFailure { error ->
                     _uiState.value = UiState.Error(error.message ?: "加载失败")
                 }
+        }
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            getSeriesListUseCase()
+                .onSuccess { series ->
+                    _uiState.value = UiState.Success(series)
+                }
+                .onFailure { error ->
+                    _uiState.value = UiState.Error(error.message ?: "刷新失败")
+                }
+            _isRefreshing.value = false
         }
     }
 

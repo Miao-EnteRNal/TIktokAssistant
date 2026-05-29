@@ -1,20 +1,22 @@
 package com.example.dramaapp.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -41,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.dramaapp.domain.model.Comment
@@ -51,89 +54,140 @@ import com.example.dramaapp.ui.theme.AppleDivider
 import com.example.dramaapp.ui.theme.AppleTextPrimary
 import com.example.dramaapp.ui.theme.AppleTextSecondary
 
-enum class CommentSortType {
-    HOT,
-    NEWEST
-}
+private const val TAG = "CommentSheet"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommentSheet(
     comments: List<Comment>,
-    commentCount: Long,
+    commentCount: Int,
     isVisible: Boolean,
     onDismiss: () -> Unit,
-    onSortChange: (CommentSortType) -> Unit,
-    currentSort: CommentSortType,
-    onCommentSubmit: (String) -> Unit,
-    onLikeComment: (Long) -> Unit,
-    onReplyComment: (Comment) -> Unit,
-    modifier: Modifier = Modifier
+    onCommentSubmit: (String, Long?, String?) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
-    )
+    Log.d(TAG, "CommentSheet: isVisible=$isVisible, comments=${comments.size}, commentCount=$commentCount")
 
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var inputText by remember { mutableStateOf("") }
     var replyingTo by remember { mutableStateOf<Comment?>(null) }
 
     if (isVisible) {
+        Log.d(TAG, "CommentSheet: 显示弹窗")
         ModalBottomSheet(
-            onDismissRequest = onDismiss,
+            onDismissRequest = {
+                Log.d(TAG, "CommentSheet: onDismissRequest")
+                onDismiss()
+            },
             sheetState = sheetState,
-            containerColor = AppleCardBackground,
-            modifier = modifier
+            containerColor = AppleCardBackground
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
             ) {
-                // Header
                 CommentSheetHeader(
                     commentCount = commentCount,
-                    currentSort = currentSort,
-                    onSortChange = onSortChange,
-                    onCloseClick = onDismiss
+                    onCloseClick = {
+                        Log.d(TAG, "CommentSheet: close click")
+                        onDismiss()
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Comments list
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    items(
-                        items = comments,
-                        key = { it.id }
-                    ) { comment ->
-                        CommentItem(
-                            comment = comment,
-                            onLikeClick = { onLikeComment(comment.id) },
-                            onReplyClick = {
-                                replyingTo = comment
-                                onReplyComment(comment)
-                            }
+                // 显示评论数量信息
+                if (comments.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(100.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "暂无评论，快来发表第一条评论吧！",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppleTextSecondary
                         )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(items = comments, key = { it.id }) { comment ->
+                            Log.d(TAG, "CommentSheet: 显示评论 id=${comment.id}, content=${comment.content}")
+                            CommentItem(
+                                comment = comment,
+                                onReplyClick = {
+                                    Log.d(TAG, "CommentSheet: 点击回复评论 id=${comment.id}")
+                                    replyingTo = comment
+                                }
+                            )
+                        }
                     }
                 }
 
-                // Input bar
+                if (replyingTo != null) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        color = AppleBackground
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "回复",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = AppleTextSecondary
+                                )
+                                Text(
+                                    text = "@${replyingTo!!.userName}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = AppleBlue,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                            }
+                            IconButton(
+                                onClick = { replyingTo = null },
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                Icon(
+                                    Icons.Filled.Close,
+                                    "取消回复",
+                                    tint = AppleTextSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
                 CommentInputBar(
                     inputText = inputText,
                     onInputChange = { inputText = it },
                     onSubmit = {
                         if (inputText.isNotBlank()) {
-                            onCommentSubmit(inputText)
+                            Log.d(TAG, "onSubmit: inputText=$inputText, replyingTo=${replyingTo?.id}")
+                            onCommentSubmit(inputText, replyingTo?.id, replyingTo?.userName)
                             inputText = ""
                             replyingTo = null
                         }
                     },
-                    replyingTo = replyingTo,
-                    onCancelReply = { replyingTo = null },
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
@@ -146,9 +200,7 @@ fun CommentSheet(
 
 @Composable
 private fun CommentSheetHeader(
-    commentCount: Long,
-    currentSort: CommentSortType,
-    onSortChange: (CommentSortType) -> Unit,
+    commentCount: Int,
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -157,7 +209,6 @@ private fun CommentSheetHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // Comment count
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -165,39 +216,23 @@ private fun CommentSheetHeader(
             Text(
                 text = "评论",
                 style = MaterialTheme.typography.titleMedium,
-                color = AppleTextPrimary
+                color = AppleTextPrimary,
+                fontWeight = FontWeight.Bold
             )
             Text(
-                text = "(${formatCommentCount(commentCount)})",
+                text = "($commentCount)",
                 style = MaterialTheme.typography.titleMedium,
                 color = AppleTextSecondary
             )
         }
 
-        // Sort toggle
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            SortTab(
-                text = "最热",
-                isSelected = currentSort == CommentSortType.HOT,
-                onClick = { onSortChange(CommentSortType.HOT) }
-            )
-            SortTab(
-                text = "最新",
-                isSelected = currentSort == CommentSortType.NEWEST,
-                onClick = { onSortChange(CommentSortType.NEWEST) }
-            )
-        }
-
-        // Close button
         IconButton(
             onClick = onCloseClick,
             modifier = Modifier.size(32.dp)
         ) {
             Icon(
-                imageVector = Icons.Filled.Close,
-                contentDescription = "Close",
+                Icons.Filled.Close,
+                "关闭",
                 tint = AppleTextSecondary,
                 modifier = Modifier.size(20.dp)
             )
@@ -206,135 +241,64 @@ private fun CommentSheetHeader(
 }
 
 @Composable
-private fun SortTab(
-    text: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = if (isSelected) AppleBlue else AppleTextSecondary,
-        modifier = modifier.clickable(onClick = onClick)
-    )
-}
-
-@Composable
 private fun CommentInputBar(
     inputText: String,
     onInputChange: (String) -> Unit,
     onSubmit: () -> Unit,
-    replyingTo: Comment?,
-    onCancelReply: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(AppleBackground)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Reply indicator
-        if (replyingTo != null) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                color = AppleBackground
-            ) {
-                Row(
+        BasicTextField(
+            value = inputText,
+            onValueChange = onInputChange,
+            modifier = Modifier
+                .weight(1f)
+                .defaultMinSize(minHeight = 24.dp),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = AppleTextPrimary),
+            cursorBrush = SolidColor(AppleBlue),
+            singleLine = false,
+            maxLines = 4,
+            decorationBox = { innerTextField ->
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .wrapContentHeight(),
+                    contentAlignment = Alignment.CenterStart
                 ) {
-                    Text(
-                        text = "回复 @${replyingTo.username}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = AppleBlue,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(
-                        onClick = onCancelReply,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = "Cancel reply",
-                            tint = AppleTextSecondary,
-                            modifier = Modifier.size(16.dp)
+                    if (inputText.isEmpty()) {
+                        Text(
+                            text = "说点什么...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppleTextSecondary
                         )
                     }
+                    innerTextField()
                 }
             }
-        }
+        )
 
-        // Input field
-        Row(
+        IconButton(
+            onClick = onSubmit,
+            enabled = inputText.isNotBlank(),
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(AppleBackground)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(color = if (inputText.isNotBlank()) AppleBlue else AppleDivider)
         ) {
-            BasicTextField(
-                value = inputText,
-                onValueChange = onInputChange,
-                modifier = Modifier.weight(1f),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                    color = AppleTextPrimary
-                ),
-                cursorBrush = SolidColor(AppleBlue),
-                decorationBox = { innerTextField ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        if (inputText.isEmpty()) {
-                            Text(
-                                text = "说点什么...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = AppleTextSecondary
-                            )
-                        }
-                        innerTextField()
-                    }
-                }
+            Icon(
+                Icons.Filled.Send,
+                contentDescription = "发送",
+                tint = if (inputText.isNotBlank()) Color.White else AppleTextSecondary,
+                modifier = Modifier.size(20.dp)
             )
-
-            // Send button
-            IconButton(
-                onClick = onSubmit,
-                enabled = inputText.isNotBlank(),
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(
-                        color = if (inputText.isNotBlank()) AppleBlue
-                                else AppleDivider
-                    )
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Send,
-                    contentDescription = "Send",
-                    tint = if (inputText.isNotBlank()) Color.White
-                           else AppleTextSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
         }
-    }
-}
-
-private fun formatCommentCount(count: Long): String {
-    return when {
-        count >= 10000 -> "${(count / 10000)}万"
-        count >= 1000 -> "${(count / 1000)}千"
-        else -> count.toString()
     }
 }

@@ -2,25 +2,26 @@ package com.example.dramaapp.data.remote.api
 
 import com.example.dramaapp.data.remote.dto.CommentDto
 import com.example.dramaapp.data.remote.dto.CreateCommentRequestDto
+import com.example.dramaapp.data.remote.dto.CommentResponseDto
+import com.example.dramaapp.data.remote.dto.CommentCountResponseDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
-import retrofit2.http.Query
 
 interface CommentApi {
-    @GET("api/comments/{videoId}")
-    suspend fun getComments(
+    @GET("api/comments/video/{videoId}")
+    suspend fun getComments(@Path("videoId") videoId: Long): List<CommentDto>
+
+    @POST("api/comments/video/{videoId}")
+    suspend fun createComment(
         @Path("videoId") videoId: Long,
-        @Query("sort") sort: String? = null
-    ): List<CommentDto>
+        @Body request: CreateCommentRequestDto
+    ): CommentResponseDto
 
-    @POST("api/comments")
-    suspend fun createComment(@Body request: CreateCommentRequestDto): CommentDto
+    @GET("api/comments/{commentId}/replies")
+    suspend fun getCommentReplies(@Path("commentId") commentId: Long): List<CommentDto>
 
-    @POST("api/comments/{id}/like")
-    suspend fun likeComment(@Path("id") commentId: Long): CommentDto
-
-    @POST("api/comments/{id}/unlike")
-    suspend fun unlikeComment(@Path("id") commentId: Long): CommentDto
+    @GET("api/comments/video/{videoId}/count")
+    suspend fun getCommentCount(@Path("videoId") videoId: Long): CommentCountResponseDto
 }

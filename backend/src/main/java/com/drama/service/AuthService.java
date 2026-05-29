@@ -46,7 +46,7 @@ public class AuthService {
 
         user = userRepository.save(user);
 
-        return AuthResponse.success(user.getId(), user.getUsername());
+        return AuthResponse.success(user.getId(), user.getUsername(), user.getAvatar());
     }
 
     /**
@@ -68,7 +68,7 @@ public class AuthService {
             return AuthResponse.failure("用户名或密码错误");
         }
 
-        return AuthResponse.success(user.getId(), user.getUsername());
+        return AuthResponse.success(user.getId(), user.getUsername(), user.getAvatar());
     }
 
     /**
@@ -110,6 +110,6 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         userRepository.save(user);
 
-        return AuthResponse.success(user.getId(), user.getUsername());
+        return AuthResponse.success(user.getId(), user.getUsername(), user.getAvatar());
     }
 }

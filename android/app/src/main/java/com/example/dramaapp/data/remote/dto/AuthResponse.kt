@@ -17,6 +17,9 @@ data class AuthResponse(
     @SerialName("username")
     val username: String? = null,
 
+    @SerialName("avatar")
+    val avatar: String? = null,
+
     @SerialName("securityQuestion")
     val securityQuestion: String? = null
 )

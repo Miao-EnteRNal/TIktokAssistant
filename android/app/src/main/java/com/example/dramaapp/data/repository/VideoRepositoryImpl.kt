@@ -115,4 +115,13 @@ class VideoRepositoryImpl @Inject constructor(
             Result.failure(e)
         }
     }
+
+    override suspend fun getVideosBySeriesId(seriesId: Long): Result<List<Video>> {
+        return try {
+            val videos = videoApi.getVideosBySeriesId(seriesId).toVideoList()
+            Result.success(videos)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

@@ -12,13 +12,13 @@ data class CommentDto(
     val videoId: Long,
 
     @SerialName("userId")
-    val userId: Long,
+    val userId: Long? = null,
 
     @SerialName("userName")
     val userName: String,
 
-    @SerialName("userAvatar")
-    val userAvatar: String? = null,
+    @SerialName("avatarUrl")
+    val avatarUrl: String? = null,
 
     @SerialName("content")
     val content: String,
@@ -26,36 +26,48 @@ data class CommentDto(
     @SerialName("parentId")
     val parentId: Long? = null,
 
-    @SerialName("replyToUserId")
-    val replyToUserId: Long? = null,
-
     @SerialName("replyToUserName")
     val replyToUserName: String? = null,
 
-    @SerialName("likes")
-    val likes: Int = 0,
-
-    @SerialName("isPinned")
-    val isPinned: Boolean = false,
-
     @SerialName("createdAt")
-    val createdAt: String = "",
-
-    @SerialName("replies")
-    val replies: List<CommentDto> = emptyList()
+    val createdAt: String = ""
 )
 
 @Serializable
 data class CreateCommentRequestDto(
-    @SerialName("videoId")
-    val videoId: Long,
-
     @SerialName("userId")
-    val userId: Long,
+    val userId: Long? = null,
+
+    @SerialName("userName")
+    val userName: String,
+
+    @SerialName("avatarUrl")
+    val avatarUrl: String? = null,
 
     @SerialName("content")
     val content: String,
 
     @SerialName("parentId")
-    val parentId: Long? = null
+    val parentId: Long? = null,
+
+    @SerialName("replyToUserName")
+    val replyToUserName: String? = null
+)
+
+@Serializable
+data class CommentResponseDto(
+    @SerialName("success")
+    val success: Boolean = false,
+
+    @SerialName("message")
+    val message: String = "",
+
+    @SerialName("comment")
+    val comment: CommentDto? = null
+)
+
+@Serializable
+data class CommentCountResponseDto(
+    @SerialName("count")
+    val count: Int = 0
 )

@@ -9,6 +9,7 @@ import io.minio.ListObjectsArgs;
 import io.minio.MinioClient;
 import io.minio.Result;
 import io.minio.messages.Item;
+import org.bytedeco.javacv.FFmpegFrameGrabber;
 import org.springframework.stereotype.Component;
 
 import java.net.URLEncoder;
@@ -109,18 +110,21 @@ public class MinioVideoSync {
 
                 // 检查视频是否已存在
                 if (videoRepository.findByVideoUrl(videoUrl) == null) {
+                    // 获取视频的真实时长
+                    Long videoDuration = extractVideoDuration(videoUrl);
+
                     Video video = new Video();
                     video.setTitle(videoTitle);
                     video.setVideoUrl(videoUrl);
                     video.setSeriesId(series.getId());
                     video.setEpisode(episodeNumber);
-                    video.setDuration(120L); // 默认时长，可后续更新
-                    video.setStatus("active"); // 设置默认状态
+                    video.setDuration(videoDuration); // 使用真实时长
+                    video.setStatus("active");
                     video.setCreatedAt(LocalDateTime.now());
 
                     videoRepository.save(video);
                     videoCount++;
-                    System.out.println("同步视频: " + videoTitle + " -> " + videoUrl);
+                    System.out.println("同步视频: " + videoTitle + " -> " + videoUrl + " (时长: " + videoDuration + "秒)");
                 }
             }
 
@@ -137,6 +141,22 @@ public class MinioVideoSync {
         } catch (Exception e) {
             System.err.println("同步失败: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * 从视频URL提取真实时长
+     */
+    private Long extractVideoDuration(String videoUrl) {
+        try {
+            FFmpegFrameGrabber grabber = new FFmpegFrameGrabber(videoUrl);
+            grabber.start();
+            long duration = grabber.getLengthInTime() / 1000000; // 转换为秒
+            grabber.close();
+            return duration > 0 ? duration : 120L; // 如果无法获取，返回默认120秒
+        } catch (Exception e) {
+            System.err.println("无法提取视频时长: " + e.getMessage());
+            return 120L; // 默认时长
         }
     }
 
@@ -208,6 +228,38 @@ public class MinioVideoSync {
 
         } catch (Exception e) {
             return 1;
+        }
+    }
+
+    /**
+     * 更新所有视频的真实时长
+     */
+    public void updateAllVideoDurations() {
+        try {
+            var videos = videoRepository.findAll();
+            int updatedCount = 0;
+
+            for (Video video : videos) {
+                if (video.getVideoUrl() == null) {
+                    continue;
+                }
+
+                try {
+                    Long realDuration = extractVideoDuration(video.getVideoUrl());
+                    video.setDuration(realDuration);
+                    videoRepository.save(video);
+                    updatedCount++;
+                    System.out.println("更新视频时长: " + video.getTitle() + " -> " + realDuration + "秒");
+                } catch (Exception e) {
+                    System.err.println("更新视频时长失败: " + video.getTitle() + " - " + e.getMessage());
+                }
+            }
+
+            System.out.println("时长更新完成：共更新 " + updatedCount + " 个视频");
+
+        } catch (Exception e) {
+            System.err.println("时长更新失败: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

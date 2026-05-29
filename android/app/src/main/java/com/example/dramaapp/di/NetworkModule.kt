@@ -6,6 +6,7 @@ import com.example.dramaapp.data.remote.api.CommentApi
 import com.example.dramaapp.data.remote.api.DanmakuApi
 import com.example.dramaapp.data.remote.api.HighlightApi
 import com.example.dramaapp.data.remote.api.InteractionApi
+import com.example.dramaapp.data.remote.api.LikeApi
 import com.example.dramaapp.data.remote.api.ProfileApi
 import com.example.dramaapp.data.remote.api.SeriesApi
 import com.example.dramaapp.data.remote.api.VideoApi
@@ -34,6 +35,7 @@ object NetworkModule {
             ignoreUnknownKeys = true
             isLenient = true
             encodeDefaults = true
+            coerceInputValues = true
         }
     }
 
@@ -45,6 +47,13 @@ object NetworkModule {
         }
         return OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
+            .addInterceptor { chain ->
+                val request = chain.request().newBuilder()
+                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Accept", "application/json; charset=UTF-8")
+                    .build()
+                chain.proceed(request)
+            }
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
@@ -54,7 +63,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideRetrofit(json: Json, client: OkHttpClient): Retrofit {
-        val contentType = "application/json".toMediaType()
+        val contentType = "application/json; charset=UTF-8".toMediaType()
         return Retrofit.Builder()
             .baseUrl(Constants.BASE_URL)
             .client(client)
@@ -114,5 +123,11 @@ object NetworkModule {
     @Singleton
     fun provideSeriesApi(retrofit: Retrofit): SeriesApi {
         return retrofit.create(SeriesApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideLikeApi(retrofit: Retrofit): LikeApi {
+        return retrofit.create(LikeApi::class.java)
     }
 }

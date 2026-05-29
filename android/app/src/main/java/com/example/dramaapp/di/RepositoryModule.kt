@@ -7,6 +7,7 @@ import com.example.dramaapp.data.repository.VideoRepositoryImpl
 import com.example.dramaapp.data.repository.HighlightRepositoryImpl
 import com.example.dramaapp.data.repository.InteractionRepositoryImpl
 import com.example.dramaapp.data.repository.BranchRepositoryImpl
+import com.example.dramaapp.data.repository.LikeRepositoryImpl
 import com.example.dramaapp.domain.repository.AuthRepository
 import com.example.dramaapp.domain.repository.CommentRepository
 import com.example.dramaapp.domain.repository.DanmakuRepository
@@ -14,6 +15,7 @@ import com.example.dramaapp.domain.repository.VideoRepository
 import com.example.dramaapp.domain.repository.HighlightRepository
 import com.example.dramaapp.domain.repository.InteractionRepository
 import com.example.dramaapp.domain.repository.BranchRepository
+import com.example.dramaapp.domain.repository.LikeRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -51,4 +53,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindDanmakuRepository(impl: DanmakuRepositoryImpl): DanmakuRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLikeRepository(impl: LikeRepositoryImpl): LikeRepository
 }

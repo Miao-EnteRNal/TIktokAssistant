@@ -5,6 +5,7 @@ import com.example.dramaapp.data.remote.api.AuthApi
 import com.example.dramaapp.data.remote.dto.AuthRequest
 import com.example.dramaapp.domain.model.User
 import com.example.dramaapp.domain.repository.AuthRepository
+import com.example.dramaapp.util.Constants
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -25,9 +26,17 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.success && response.userId != null && response.username != null) {
                 val user = User(
                     id = response.userId,
-                    username = response.username
+                    username = response.username,
+                    avatar = response.avatar?.let { url ->
+                        when {
+                            url.startsWith("http") -> url  // MinIO full URL
+                            url.startsWith("/") -> "${Constants.BASE_URL}$url"  // Legacy local path
+                            url.contains("avatars") -> "${Constants.MINIO_URL}/drama-videos/$url"  // MinIO relative path
+                            else -> "${Constants.MINIO_URL}/drama-videos/avatars/$url"  // Default MinIO path
+                        }
+                    }
                 )
-                userPreferences.saveUser(user.id, user.username)
+                userPreferences.saveUser(user.id, user.username, user.avatar)
                 Result.success(user)
             } else {
                 Result.failure(Exception(response.message ?: "注册失败"))
@@ -45,9 +54,17 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.success && response.userId != null && response.username != null) {
                 val user = User(
                     id = response.userId,
-                    username = response.username
+                    username = response.username,
+                    avatar = response.avatar?.let { url ->
+                        when {
+                            url.startsWith("http") -> url  // MinIO full URL
+                            url.startsWith("/") -> "${Constants.BASE_URL}$url"  // Legacy local path
+                            url.contains("avatars") -> "${Constants.MINIO_URL}/drama-videos/$url"  // MinIO relative path
+                            else -> "${Constants.MINIO_URL}/drama-videos/avatars/$url"  // Default MinIO path
+                        }
+                    }
                 )
-                userPreferences.saveUser(user.id, user.username)
+                userPreferences.saveUser(user.id, user.username, user.avatar)
                 Result.success(user)
             } else {
                 Result.failure(Exception(response.message ?: "登录失败"))

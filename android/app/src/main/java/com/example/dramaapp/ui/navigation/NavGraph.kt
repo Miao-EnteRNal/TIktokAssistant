@@ -54,12 +54,27 @@ fun DramaNavGraph(
 
         composable(
             route = Screen.FullPlayer.route,
-            arguments = listOf(navArgument("videoId") { type = NavType.LongType })
+            arguments = listOf(
+                navArgument("videoId") { type = NavType.LongType },
+                navArgument("videoTitle") { type = NavType.StringType },
+                navArgument("videoUrl") { type = NavType.StringType },
+                navArgument("startPosition") { type = NavType.LongType; defaultValue = 0L }
+            )
         ) { backStackEntry ->
             val videoId = backStackEntry.arguments?.getLong("videoId") ?: return@composable
+            val videoTitle = backStackEntry.arguments?.getString("videoTitle")?.let {
+                java.net.URLDecoder.decode(it, "UTF-8")
+            } ?: "视频播放"
+            val videoUrl = backStackEntry.arguments?.getString("videoUrl")?.let {
+                java.net.URLDecoder.decode(it, "UTF-8")
+            } ?: return@composable
+            val startPosition = backStackEntry.arguments?.getLong("startPosition") ?: 0L
+
             FullPlayerScreen(
                 videoId = videoId,
-                videoTitle = "视频播放",
+                videoTitle = videoTitle,
+                videoUrl = videoUrl,
+                startPosition = startPosition,
                 onBack = { navController.popBackStack() }
             )
         }

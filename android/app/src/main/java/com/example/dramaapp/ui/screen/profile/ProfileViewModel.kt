@@ -63,11 +63,12 @@ class ProfileViewModel @Inject constructor(
 
             if (userId != null && username != null) {
                 // Convert relative URL to full URL
+                // MinIO URLs start with "http", legacy paths start with "/" or are relative
                 val fullAvatarUrl = if (!avatarUrl.isNullOrBlank()) {
-                    if (avatarUrl.startsWith("http")) {
-                        avatarUrl
-                    } else {
-                        Constants.BASE_URL + avatarUrl
+                    when {
+                        avatarUrl.startsWith("http") -> avatarUrl  // MinIO full URL
+                        avatarUrl.startsWith("/") -> Constants.BASE_URL + avatarUrl  // Legacy local path
+                        else -> "${Constants.MINIO_URL}/drama-videos/avatars/$avatarUrl"  // Try MinIO path
                     }
                 } else {
                     null

@@ -14,32 +14,34 @@ public class Comment {
     @Column(name = "video_id", nullable = false)
     private Long videoId;
 
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id")
     private Long userId;
 
-    @Column(nullable = false, length = 1000)
+    @Column(name = "user_name", nullable = false)
+    private String userName;
+
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
     @Column(name = "parent_id")
-    private Long parentId;
+    private Long parentId;  // 回复的评论ID（null表示是主评论）
 
-    @Column(name = "reply_to_user_id")
-    private Long replyToUserId;
+    @Column(name = "reply_to_user_name")
+    private String replyToUserName;  // 回复的用户名
 
-    @Column(nullable = false)
-    private Integer likes = 0;
-
-    @Column(name = "is_pinned", nullable = false)
-    private Boolean isPinned = false;
-
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // Default constructor
+    // Constructors
     public Comment() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
     // Getters and Setters
@@ -67,6 +69,22 @@ public class Comment {
         this.userId = userId;
     }
 
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+    }
+
     public String getContent() {
         return content;
     }
@@ -83,28 +101,12 @@ public class Comment {
         this.parentId = parentId;
     }
 
-    public Long getReplyToUserId() {
-        return replyToUserId;
+    public String getReplyToUserName() {
+        return replyToUserName;
     }
 
-    public void setReplyToUserId(Long replyToUserId) {
-        this.replyToUserId = replyToUserId;
-    }
-
-    public Integer getLikes() {
-        return likes;
-    }
-
-    public void setLikes(Integer likes) {
-        this.likes = likes;
-    }
-
-    public Boolean getIsPinned() {
-        return isPinned;
-    }
-
-    public void setIsPinned(Boolean isPinned) {
-        this.isPinned = isPinned;
+    public void setReplyToUserName(String replyToUserName) {
+        this.replyToUserName = replyToUserName;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -121,17 +123,5 @@ public class Comment {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
-    }
-
-    // Lifecycle callbacks
-    @PrePersist
-    public void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    public void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
     }
 }
